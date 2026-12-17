@@ -74,7 +74,7 @@ func _build_level_geometry() -> void:
     if cursor < LEVEL_LENGTH:
         _create_solid_box("GroundSegment", Vector2((cursor + LEVEL_LENGTH) * 0.5, FLOOR_Y), Vector2(LEVEL_LENGTH - cursor, 100.0), _ground_color())
 
-    var platform_x: Array[float] = [1250.0, 2050.0, 4100.0, 4850.0, 7550.0, 8350.0, 11200.0, 12000.0, 14700.0, 15500.0, 18100.0]
+    var platform_x: Array[float] = [1250.0, 2050.0, 2700.0, 4100.0, 4850.0, 5850.0, 7550.0, 8350.0, 9700.0, 11200.0, 12000.0, 13200.0, 14700.0, 15500.0, 16600.0, 18100.0]
     for i: int in range(platform_x.size()):
         var x: float = platform_x[i] + shift * (1.0 if i % 2 == 0 else -1.0)
         var y: float = 505.0 if i % 3 == 0 else 525.0
