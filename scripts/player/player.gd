@@ -15,6 +15,8 @@ const INVULNERABLE_TIME: float = 1.5
 const SWIPE_THRESHOLD: float = 55.0
 const KNOCKBACK_DURATION: float = 0.22
 const KNOCKBACK_SPEED: float = 260.0
+const KNOCKBACK_DURATION: float = 0.22
+const KNOCKBACK_SPEED: float = 260.0
 
 @export var max_health: int = 3
 @export var can_double_jump: bool = false
@@ -35,6 +37,8 @@ var touch_active: bool = false
 var combo: int = 0
 var knockback_timer: float = 0.0
 var knockback_direction: float = -1.0
+var knockback_timer: float = 0.0
+var knockback_direction: float = -1.0
 
 func _ready() -> void:
     health = max_health
@@ -49,6 +53,10 @@ func _physics_process(delta: float) -> void:
         jumps_used = 0
         combo = 0
     if knockback_timer > 0.0:
+        knockback_timer = maxf(knockback_timer - delta, 0.0)
+        velocity.x = knockback_direction * KNOCKBACK_SPEED
+    else:
+        if knockback_timer > 0.0:
         knockback_timer = maxf(knockback_timer - delta, 0.0)
         velocity.x = knockback_direction * KNOCKBACK_SPEED
     else:
