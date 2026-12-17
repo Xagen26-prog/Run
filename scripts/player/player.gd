@@ -185,7 +185,8 @@ func _process_contacts(impact_velocity_y: float) -> void:
         var target: Object = collision.get_collider()
         if target is BaseEnemy:
             var enemy: BaseEnemy = target as BaseEnemy
-            if impact_velocity_y * gravity_direction > 0.0 and global_position.y < enemy.global_position.y:
+            var enemy_is_below: bool = global_position.y < enemy.global_position.y if gravity_direction > 0.0 else global_position.y > enemy.global_position.y
+            if impact_velocity_y * gravity_direction > 0.0 and enemy_is_below:
                 enemy.receive_stomp()
                 stomp_bounce()
             else:
@@ -193,7 +194,8 @@ func _process_contacts(impact_velocity_y: float) -> void:
                 take_damage(enemy.contact_damage)
         elif target is BaseBoss:
             var boss: BaseBoss = target as BaseBoss
-            if impact_velocity_y * gravity_direction > 0.0 and global_position.y < boss.global_position.y:
+            var boss_is_below: bool = global_position.y < boss.global_position.y if gravity_direction > 0.0 else global_position.y > boss.global_position.y
+            if impact_velocity_y * gravity_direction > 0.0 and boss_is_below:
                 boss.take_stomp()
                 stomp_bounce()
             else:
