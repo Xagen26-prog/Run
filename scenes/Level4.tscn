@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/FrostWolf.tscn" id="2"]
@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/UpgradeMenu.tscn" id="9"]
 [ext_resource type="Script" path="res://scripts/levels/biome_level_controller.gd" id="10"]
 [ext_resource type="PackedScene" path="res://scenes/Checkpoint.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/Coin.tscn" id="12"]
 
 [sub_resource type="RectangleShape2D" id="ground_shape"]
 size = Vector2(4200, 100)
@@ -70,3 +71,22 @@ position_smoothing_speed = 5.0
 
 [node name="Checkpoint" parent="." instance=ExtResource("11")]
 position = Vector2(2250, 610)
+
+[node name="Coin1" parent="." instance=ExtResource("12")]
+position = Vector2(420, 510)
+
+[node name="Coin2" parent="." instance=ExtResource("12")]
+position = Vector2(630, 450)
+
+[node name="Coin3" parent="." instance=ExtResource("12")]
+position = Vector2(840, 510)
+
+[node name="Coin4" parent="." instance=ExtResource("12")]
+position = Vector2(1050, 450)
+
+[node name="Coin5" parent="." instance=ExtResource("12")]
+position = Vector2(1260, 510)
+
+[node name="Coin6" parent="." instance=ExtResource("12")]
+position = Vector2(1470, 450)
+
