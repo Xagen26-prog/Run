@@ -221,7 +221,7 @@ func take_stomp() -> bool:
     if not alive or hit_cooldown > 0.0:
         return false
     hit_cooldown = 0.45
-    health = maxi(health - 1, 0)
+    health = maxi(health - 3, 0)
     health_changed.emit(health, max_health)
     visual.modulate = Color(1.0, 0.82, 0.45, 1.0)
     if health <= 0:
