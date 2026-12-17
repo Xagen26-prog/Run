@@ -2,6 +2,7 @@ extends LevelController
 class_name BiomeLevelController
 
 enum Biome { DESERT, CAVE, ICE, VOLCANO, CASTLE, WATER, SKY, CYBER, SPACE }
+signal oxygen_changed(value: float)
 @export var biome: Biome = Biome.DESERT
 @export var mechanic_strength: float = 1.0
 
@@ -71,10 +72,12 @@ func _castle_effect() -> void:
 
 func _water_effect(delta: float) -> void:
     oxygen -= delta * OXYGEN_DRAIN
+    oxygen_changed.emit(oxygen)
     player.gravity_multiplier = WATER_GRAVITY
     if oxygen <= 0.0:
         player.take_damage(1)
         oxygen = 100.0
+        oxygen_changed.emit(oxygen)
 
 func _sky_effect() -> void:
     player.wind_force = sin(mechanic_clock * 1.7) * 55.0 * mechanic_strength
