@@ -21,6 +21,8 @@ var alive: bool = true
 var hit_cooldown: float = 0.0
 var visual_clock: float = 0.0
 var boss_aura: Polygon2D
+var boss_orbiters: Array[Polygon2D] = []
+var boss_rings: Array[Line2D] = []
 
 func _ready() -> void:
     health = max_health
@@ -37,6 +39,15 @@ func _process(delta: float) -> void:
     if is_instance_valid(boss_aura):
         boss_aura.rotation = visual_clock * 0.18
         boss_aura.scale = Vector2.ONE * (1.0 + sin(visual_clock * 2.0) * 0.035)
+    for i: int in range(boss_orbiters.size()):
+        var orbiter: Polygon2D = boss_orbiters[i]
+        if is_instance_valid(orbiter):
+            var angle: float = visual_clock * (0.72 if i % 2 == 0 else -0.58) + TAU * float(i) / 3.0
+            orbiter.position = Vector2(cos(angle) * 104.0, sin(angle) * 72.0 - 8.0)
+            orbiter.rotation = -angle * 1.8
+    for i: int in range(boss_rings.size()):
+        if is_instance_valid(boss_rings[i]):
+            boss_rings[i].rotation = visual_clock * (0.12 if i == 0 else -0.16)
 
 func _build_boss_visuals() -> void:
     boss_aura = Polygon2D.new()
@@ -53,6 +64,30 @@ func _build_boss_visuals() -> void:
         aura_color.a = 0.22
     boss_aura.color = aura_color
     add_child(boss_aura)
+
+    for ring_index: int in range(2):
+        var ring: Line2D = Line2D.new()
+        ring.name = "BossEnergyRing_%d" % ring_index
+        ring.width = 2.5 if ring_index == 0 else 1.7
+        ring.closed = true
+        ring.z_index = -1
+        ring.default_color = Color(0.65, 0.94, 1.0, 0.48) if ring_index == 0 else Color(1.0, 0.68, 0.35, 0.34)
+        var ring_points: PackedVector2Array = PackedVector2Array()
+        for point_index: int in range(48):
+            var ring_angle: float = TAU * float(point_index) / 48.0
+            var ring_y: float = 58.0 if ring_index == 0 else 67.0
+            ring_points.append(Vector2(cos(ring_angle) * (112.0 if ring_index == 0 else 120.0), sin(ring_angle) * ring_y))
+        ring.points = ring_points
+        add_child(ring)
+        boss_rings.append(ring)
+
+    for orbiter_index: int in range(3):
+        var orbiter: Polygon2D = Polygon2D.new()
+        orbiter.name = "BossOrbitShard_%d" % orbiter_index
+        orbiter.polygon = PackedVector2Array([Vector2(0, -9), Vector2(6, 0), Vector2(0, 9), Vector2(-6, 0)])
+        orbiter.color = Color(0.7, 0.96, 1.0, 0.9) if orbiter_index != 1 else Color(1.0, 0.72, 0.35, 0.9)
+        add_child(orbiter)
+        boss_orbiters.append(orbiter)
 
     var face: Node2D = Node2D.new()
     face.name = "BossFaceDetails"
