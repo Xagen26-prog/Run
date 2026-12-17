@@ -175,7 +175,7 @@ func _physics_process(delta: float) -> void:
     if global_position.y > 1100.0:
         take_damage(max_health)
 
-func _unhandled_input(event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
         var touch: InputEventScreenTouch = event
         if touch.pressed:
