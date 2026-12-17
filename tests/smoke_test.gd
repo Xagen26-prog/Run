@@ -92,7 +92,7 @@ func _run_smoke_tests() -> void:
         var instance: Node = packed_scene.instantiate()
         if scene_path.begins_with("res://scenes/Level"):
             var level_number: int = int(scene_path.get_file().trim_prefix("Level").trim_suffix(".tscn"))
-            GameManager.current_level = level_number
+            root.get_node("GameManager").set("current_level", level_number)
             root.add_child(instance)
             await process_frame
             if instance.get_node_or_null("Player") == null:
