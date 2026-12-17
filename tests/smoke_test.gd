@@ -122,7 +122,7 @@ func _run_smoke_tests() -> void:
             if ground_segments < 6 or air_platforms < 16 or stone_blocks < 12:
                 push_error("Не хватает геометрии уровня: " + scene_path)
                 failed += 1
-            if get_nodes_in_group("enemies").size() < 15:
+            if get_nodes_in_group("enemies").size() < 25:
                 push_error("На уровне недостаточно врагов: " + scene_path)
                 failed += 1
 
