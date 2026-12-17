@@ -11,7 +11,7 @@ shader_parameter/effect_color = Color(0.8, 0.9, 1, 0.65)
 
 [node name="WeatherOverlay" type="CanvasLayer"]
 script = ExtResource("1")
-layer = -1
+layer = 1
 
 [node name="ColorRect" type="ColorRect" parent="."]
 anchors_preset = 15
