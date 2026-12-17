@@ -9,6 +9,7 @@ signal game_over
 
 const SAVE_PATH: String = "user://save.json"
 const MAX_HEALTH: int = 3
+const LEVEL_UPGRADES: Array[String] = ["double_jump", "dash", "wall_jump", "air_dash", "fire_shield", "grapple", "gravity_flip", "double_dash", "slow_motion", "mega_jump"]
 
 var health: int = MAX_HEALTH
 var coins: int = 0
@@ -59,8 +60,11 @@ func damage_player(amount: int) -> void:
         game_over.emit()
 
 func complete_level() -> void:
-    unlocked_upgrades.append("double_jump")
-    current_level = mini(current_level + 1, 10)
+    var upgrade_index: int = clampi(current_level - 1, 0, LEVEL_UPGRADES.size() - 1)
+    var reward: String = LEVEL_UPGRADES[upgrade_index]
+    if not unlocked_upgrades.has(reward):
+        unlocked_upgrades.append(reward)
+    current_level = mini(current_level + 1, 11)
     level_completed.emit(current_level - 1)
     save_game()
 
@@ -92,7 +96,7 @@ func load_game() -> void:
         var data: Dictionary = parsed
         coins = int(data.get("coins", 0))
         score = int(data.get("score", 0))
-        current_level = clampi(int(data.get("current_level", 1)), 1, 10)
+        current_level = clampi(int(data.get("current_level", 1)), 1, 11)
         var upgrades: Variant = data.get("unlocked_upgrades", [])
         if upgrades is Array:
             unlocked_upgrades.assign(upgrades)
