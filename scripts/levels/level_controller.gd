@@ -11,6 +11,7 @@ const FINISH_X: float = 21800.0
 var boss_started: bool = false
 
 func _ready() -> void:
+    AudioManager.start_biome_music(0)
     boss.defeated.connect(_on_boss_defeated)
     player.died.connect(_on_player_died)
     boss.visible = false
