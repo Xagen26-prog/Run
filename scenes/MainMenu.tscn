@@ -24,7 +24,7 @@ layout_mode = 2
 
 [node name="Title" type="Label" parent="Panel/Content"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 58
 text = "RUN"
 
 [node name="BestScore" type="Label" parent="Panel/Content"]
@@ -33,8 +33,18 @@ text = "Рекорд: 0"
 
 [node name="Start" type="Button" parent="Panel/Content"]
 layout_mode = 2
-text = "Начать забег"
+theme_override_font_sizes/font_size = 27
+custom_minimum_size = Vector2(0, 68)
+text = "НАЧАТЬ ЗАБЕГ"
+
+[node name="Settings" type="Button" parent="Panel/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 27
+custom_minimum_size = Vector2(0, 68)
+text = "НАСТРОЙКИ"
 
 [node name="Quit" type="Button" parent="Panel/Content"]
 layout_mode = 2
-text = "Выход"
+theme_override_font_sizes/font_size = 27
+custom_minimum_size = Vector2(0, 68)
+text = "ВЫХОД"
