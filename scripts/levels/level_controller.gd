@@ -331,8 +331,75 @@ func _create_solid_box(node_name: String, center: Vector2, dimensions: Vector2, 
         Vector2(-dimensions.x * 0.5 + 7.0, dimensions.y * 0.5 - 5.0),
         Vector2(-dimensions.x * 0.5, dimensions.y * 0.5)
     ])
-    side_highlight.color = fill_color.lightened(0.18)
+    side_highlight.color = fill_color.lightened(0.22)
     body.add_child(side_highlight)
+
+    var lower_shadow: Polygon2D = Polygon2D.new()
+    lower_shadow.polygon = PackedVector2Array([
+        Vector2(-dimensions.x * 0.5 + 2.0, dimensions.y * 0.5 - 13.0),
+        Vector2(dimensions.x * 0.5 - 2.0, dimensions.y * 0.5 - 13.0),
+        Vector2(dimensions.x * 0.5 - 8.0, dimensions.y * 0.5 - 2.0),
+        Vector2(-dimensions.x * 0.5 + 8.0, dimensions.y * 0.5 - 2.0)
+    ])
+    lower_shadow.color = fill_color.darkened(0.28)
+    body.add_child(lower_shadow)
+
+    var rim: Polygon2D = Polygon2D.new()
+    rim.polygon = PackedVector2Array([
+        Vector2(-dimensions.x * 0.5 + 5.0, -dimensions.y * 0.5 + 10.0),
+        Vector2(dimensions.x * 0.5 - 5.0, -dimensions.y * 0.5 + 10.0),
+        Vector2(dimensions.x * 0.5 - 12.0, -dimensions.y * 0.5 + 14.0),
+        Vector2(-dimensions.x * 0.5 + 12.0, -dimensions.y * 0.5 + 14.0)
+    ])
+    rim.color = _platform_color().lightened(0.12)
+    body.add_child(rim)
+
+    if dimensions.x > 260.0:
+        var seam_step: float = 190.0
+        var seam_count: int = int(dimensions.x / seam_step)
+        for seam_index: int in range(1, seam_count):
+            var seam_x: float = -dimensions.x * 0.5 + float(seam_index) * seam_step
+            var seam: Polygon2D = Polygon2D.new()
+            seam.polygon = PackedVector2Array([
+                Vector2(seam_x - 2.0, -dimensions.y * 0.5 + 19.0),
+                Vector2(seam_x + 2.0, -dimensions.y * 0.5 + 19.0),
+                Vector2(seam_x + 1.0, dimensions.y * 0.5 - 5.0),
+                Vector2(seam_x - 2.0, dimensions.y * 0.5 - 5.0)
+            ])
+            seam.color = fill_color.darkened(0.22)
+            body.add_child(seam)
+
+            var facet: Polygon2D = Polygon2D.new()
+            facet.polygon = PackedVector2Array([
+                Vector2(seam_x + 12.0, -dimensions.y * 0.5 + 24.0),
+                Vector2(seam_x + 42.0, -dimensions.y * 0.5 + 29.0),
+                Vector2(seam_x + 31.0, -dimensions.y * 0.5 + 39.0),
+                Vector2(seam_x + 8.0, -dimensions.y * 0.5 + 35.0)
+            ])
+            facet.color = fill_color.lightened(0.13)
+            body.add_child(facet)
+    else:
+        var inset: Polygon2D = Polygon2D.new()
+        inset.polygon = PackedVector2Array([
+            Vector2(-dimensions.x * 0.5 + 12.0, -dimensions.y * 0.5 + 24.0),
+            Vector2(dimensions.x * 0.5 - 12.0, -dimensions.y * 0.5 + 24.0),
+            Vector2(dimensions.x * 0.5 - 17.0, dimensions.y * 0.5 - 17.0),
+            Vector2(-dimensions.x * 0.5 + 17.0, dimensions.y * 0.5 - 17.0)
+        ])
+        inset.color = fill_color.lightened(0.09)
+        inset.z_index = 1
+        body.add_child(inset)
+
+        var inset_line: Polygon2D = Polygon2D.new()
+        inset_line.polygon = PackedVector2Array([
+            Vector2(-dimensions.x * 0.5 + 18.0, -dimensions.y * 0.5 + 29.0),
+            Vector2(dimensions.x * 0.5 - 18.0, -dimensions.y * 0.5 + 29.0),
+            Vector2(dimensions.x * 0.5 - 23.0, -dimensions.y * 0.5 + 33.0),
+            Vector2(-dimensions.x * 0.5 + 23.0, -dimensions.y * 0.5 + 33.0)
+        ])
+        inset_line.color = _platform_color().lightened(0.2)
+        inset_line.z_index = 2
+        body.add_child(inset_line)
 
 func _ground_color() -> Color:
     var palette: Array[Color] = [
