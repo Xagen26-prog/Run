@@ -94,7 +94,6 @@ func _run_smoke_tests() -> void:
             var level_number: int = int(scene_path.get_file().trim_prefix("Level").trim_suffix(".tscn"))
             root.get_node("GameManager").set("current_level", level_number)
             root.add_child(instance)
-            await process_frame
             if instance.get_node_or_null("Player") == null:
                 push_error("В уровне нет Player: " + scene_path)
                 failed += 1
@@ -145,7 +144,6 @@ func _run_smoke_tests() -> void:
 
             root.remove_child(instance)
             instance.free()
-            await process_frame
         else:
             instance.free()
     if failed > 0:
