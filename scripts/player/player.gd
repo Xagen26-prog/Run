@@ -220,14 +220,16 @@ func _process_contacts(impact_velocity_y: float) -> void:
         elif target is BaseBoss:
             var boss: BaseBoss = target as BaseBoss
             var boss_is_below: bool = global_position.y < boss.global_position.y if gravity_direction > 0.0 else global_position.y > boss.global_position.y
-            if boss.vulnerable:
+            var stomp_contact: bool = impact_velocity_y * gravity_direction > 0.0 and boss_is_below
+            if stomp_contact and boss.vulnerable:
                 if boss.take_stomp():
                     stomp_bounce()
-            elif impact_velocity_y * gravity_direction > 0.0 and boss_is_below:
-                boss.take_stomp()
-                stomp_bounce()
-            else:
+                else:
+                    velocity.y = JUMP_VELOCITY * 0.35 * gravity_direction
+            elif not stomp_contact:
                 take_damage(1, boss.global_position)
+            else:
+                velocity.y = JUMP_VELOCITY * 0.35 * gravity_direction
 
 func jump() -> void:
     if sliding:
