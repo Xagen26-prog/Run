@@ -104,6 +104,36 @@ func _run_smoke_tests() -> void:
             if instance.get_node_or_null("Player") == null:
                 push_error("В уровне нет Player: " + scene_path)
                 failed += 1
+            else:
+                var player_visual: Sprite2D = instance.get_node("Player/Visual") as Sprite2D
+                if player_visual == null or player_visual.texture == null or not player_visual.texture.resource_path.ends_with(".svg"):
+                    push_error("Главный персонаж не использует SVG-модель: " + scene_path)
+                    failed += 1
+            if instance.get_node_or_null("AmbientDust") == null:
+                push_error("В уровне отсутствуют фоновые частицы пыли: " + scene_path)
+                failed += 1
+            if level_number == 1:
+                var meadow_enemy_scripts: Dictionary = {
+                    "SlimeA": "res://scripts/enemies/slime.gd",
+                    "Beetle": "res://scripts/enemies/beetle.gd",
+                    "Bee": "res://scripts/enemies/pea_shooter.gd",
+                    "SpikeTurtle": "res://scripts/enemies/spike_turtle.gd",
+                    "Plant": "res://scripts/enemies/plant.gd"
+                }
+                for enemy_name: String in meadow_enemy_scripts:
+                    var meadow_enemy: Node = instance.get_node_or_null(enemy_name)
+                    if meadow_enemy == null:
+                        push_error("На первом уровне отсутствует враг " + enemy_name)
+                        failed += 1
+                        continue
+                    var enemy_script: Script = meadow_enemy.get_script() as Script
+                    if enemy_script == null or enemy_script.resource_path != meadow_enemy_scripts[enemy_name]:
+                        push_error("Неверная роль врага " + enemy_name)
+                        failed += 1
+                    var enemy_visual: Sprite2D = meadow_enemy.get_node_or_null("Visual") as Sprite2D
+                    if enemy_visual == null or enemy_visual.texture == null or not enemy_visual.texture.resource_path.ends_with(".svg"):
+                        push_error("Враг не использует отдельную SVG-модель: " + enemy_name)
+                        failed += 1
             if instance.get_node_or_null("Boss") == null:
                 push_error("В уровне нет Boss: " + scene_path)
                 failed += 1
