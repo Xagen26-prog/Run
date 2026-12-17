@@ -749,7 +749,7 @@ func _spawn_additional_enemies() -> void:
         return a.position.x < b.position.x
     )
 
-    var encounter_x: Array[float] = [1350.0, 3900.0, 7350.0, 11000.0, 14500.0, 17450.0, 18700.0]
+    var encounter_x: Array[float] = [1350.0, 3900.0, 7350.0, 11000.0, 14500.0, 16900.0, 17800.0]
     if level_enemies.size() <= 5:
         # Биомы с пятью уникальными врагами распределяют их по всей длине,
         # включая финальный участок перед ареной босса.
