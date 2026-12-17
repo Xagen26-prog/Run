@@ -24,6 +24,7 @@ textures/default_filters/use_nearest_mipmap_filter=false
 environment/defaults/default_clear_color=Color(0.08, 0.12, 0.18, 1)
 
 [autoload]
+SaveData="*res://scripts/systems/save_manager.gd"
 GameManager="*res://scripts/systems/game_manager.gd"
 LevelLoader="*res://scripts/systems/level_loader.gd"
 AudioManager="*res://scripts/systems/audio_manager.gd"
