@@ -28,7 +28,7 @@ func _boss_ai(delta: float) -> void:
     if attack_timer < attack_interval / phase_attack_scale:
         return
     attack_timer = 0.0
-    attack_number = (attack_number + 1) % (phase + 2)
+    attack_number = (attack_number + 1) % 4
     match archetype:
         Archetype.SAND:
             _sand_attack()
@@ -51,9 +51,10 @@ func _boss_ai(delta: float) -> void:
 
 func _spawn_hazard(kind: String, origin: Vector2) -> void:
     var hazard: BossArenaHazard = HAZARD_SCENE.instantiate() as BossArenaHazard
-    hazard.global_position = origin + Vector2(-85.0, -20.0)
-    hazard.speed += float(phase - 1) * 55.0
     get_tree().current_scene.add_child(hazard)
+    hazard.global_position = origin + Vector2(-85.0, -20.0)
+    hazard.hazard_kind = kind
+    hazard.speed += float(phase - 1) * 55.0
 
 func _telegraph(name: String, hazard: String) -> void:
     telegraph_changed.emit(name)
