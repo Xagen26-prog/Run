@@ -7,6 +7,7 @@ class_name RunnerHUD
 @onready var pause_button: Button = $Panel/Pause
 @onready var boss_bar: ProgressBar = $Panel/BossBar
 @onready var boss_label: Label = $Panel/BossLabel
+var boss_encounter_active: bool = false
 @onready var pause_panel: Control = $PausePanel
 @onready var resume_button: Button = $PausePanel/Panel/Content/Resume
 @onready var menu_button: Button = $PausePanel/Panel/Content/Menu
@@ -48,7 +49,8 @@ func _ready() -> void:
         boss.attack_telegraphed.connect(_on_boss_attack)
         boss_label.text = boss.boss_name
         boss_bar.max_value = boss.max_health
-        _update_boss_health(boss.health, boss.max_health)
+        boss_bar.hide()
+        boss_label.hide()
 
 func _apply_hud_visual_style() -> void:
     var top_backing: ColorRect = ColorRect.new()
@@ -169,10 +171,22 @@ func _update_coins(value: int) -> void:
 func _update_oxygen(value: float) -> void:
     oxygen_label.text = "Кислород: %d%%" % int(value)
 
+func show_boss_encounter(boss: BaseBoss) -> void:
+    boss_encounter_active = true
+    boss_label.text = boss.boss_name
+    boss_bar.max_value = boss.max_health
+    boss_label.show()
+    boss_bar.show()
+    _update_boss_health(boss.health, boss.max_health)
+
 func _on_boss_attack(attack_name: String) -> void:
+    if not boss_encounter_active:
+        return
     boss_label.text = "БОСС — " + attack_name
 
 func _update_boss_health(current: int, maximum: int) -> void:
+    if not boss_encounter_active:
+        return
     boss_label.show()
     boss_bar.show()
     boss_bar.max_value = maximum
