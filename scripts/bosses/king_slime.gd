@@ -31,6 +31,7 @@ func _boss_ai(delta: float) -> void:
             if attack_timer >= attack_interval:
                 attack_timer = 0.0
                 state = State.TELEGRAPH
+                attack_telegraphed.emit("Король готовит атаку")
                 state_time = 0.0
         State.TELEGRAPH:
             velocity.x = 0.0
