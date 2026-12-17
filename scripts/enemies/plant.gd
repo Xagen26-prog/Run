@@ -14,9 +14,9 @@ func _ready() -> void:
 
 func _spawn_seed(origin: Vector2, target: Vector2) -> void:
     var projectile: EnemyProjectile = PROJECTILE_SCENE.instantiate() as EnemyProjectile
+    get_tree().current_scene.add_child(projectile)
     projectile.global_position = origin
     projectile.direction = (target - origin).normalized()
-    get_tree().current_scene.add_child(projectile)
 
 func _move_ai(delta: float) -> void:
     velocity.x = 0.0
