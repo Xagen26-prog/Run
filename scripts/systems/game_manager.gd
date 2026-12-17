@@ -45,6 +45,14 @@ func _notification(what: int) -> void:
         get_tree().paused = false
         pause_changed.emit(false)
 
+func start_run() -> void:
+    score = 0
+    health = MAX_HEALTH + (1 if unlocked_upgrades.has("heart") else 0)
+    is_paused = false
+    score_changed.emit(score)
+    health_changed.emit(health)
+    save_game()
+
 func reset_run() -> void:
     health = MAX_HEALTH
     coins = 0
