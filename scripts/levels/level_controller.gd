@@ -295,7 +295,7 @@ func _build_level_geometry() -> void:
         _create_solid_box("AirPlatform", Vector2(x, y), Vector2(190.0, 24.0), _platform_color())
 
     # Каменные блоки стоят на свободных участках, а не поверх ловушек/пружин.
-    var block_x: Array[float] = [2850.0, 4550.0, 5350.0, 7900.0, 9350.0, 10850.0, 12600.0, 14200.0, 16400.0, 17700.0]
+    var block_x: Array[float] = [1750.0, 2850.0, 4550.0, 5350.0, 6100.0, 7900.0, 9350.0, 10850.0, 12600.0, 14200.0, 15600.0, 16400.0, 17700.0]
     for i: int in range(block_x.size()):
         var x: float = block_x[i] + shift * (1.0 if i % 2 == 0 else -1.0)
         var block_height: float = 72.0 if i % 2 == 0 else 104.0
