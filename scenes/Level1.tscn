@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/EnemySlime.tscn" id="2"]
@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/EnemySpikeTurtle.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://scenes/EnemyPlant.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://scenes/Coin.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/UpgradeMenu.tscn" id="11"]
 
 [sub_resource type="RectangleShape2D" id="ground_shape"]
 size = Vector2(4200, 100)
@@ -86,3 +87,5 @@ position = Vector2(1620, 450)
 
 [node name="CoinLineF" parent="." instance=ExtResource("10")]
 position = Vector2(1670, 500)
+
+[node name="UpgradeMenu" parent="." instance=ExtResource("11")]
