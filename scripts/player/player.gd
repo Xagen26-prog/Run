@@ -64,6 +64,7 @@ var arena_move_direction: float = 0.0
 var jump_buffer_timer: float = 0.0
 var coyote_timer: float = 0.0
 var obstacle_hop_cooldown: float = 0.0
+var character_aura: Polygon2D
 
 func _ready() -> void:
     if GameManager.has_upgrade("heart"):
@@ -81,6 +82,29 @@ func _ready() -> void:
     can_mega_jump = GameManager.has_upgrade("mega_jump")
     dash_charges = 2 if GameManager.has_upgrade("double_dash") else 1
     add_to_group("player")
+    _build_character_aura()
+
+func _build_character_aura() -> void:
+    character_aura = Polygon2D.new()
+    character_aura.name = "CharacterAura"
+    character_aura.z_index = -1
+    var points: PackedVector2Array = PackedVector2Array()
+    for i: int in range(32):
+        var angle: float = TAU * float(i) / 32.0
+        points.append(Vector2(cos(angle) * 38.0, sin(angle) * 48.0))
+    character_aura.polygon = points
+    character_aura.color = Color(0.18, 0.78, 1.0, 0.5)
+    add_child(character_aura)
+    var inner_glow: Polygon2D = Polygon2D.new()
+    inner_glow.name = "AuraCore"
+    inner_glow.z_index = -1
+    var inner_points: PackedVector2Array = PackedVector2Array()
+    for i: int in range(24):
+        var angle: float = TAU * float(i) / 24.0
+        inner_points.append(Vector2(cos(angle) * 30.0, sin(angle) * 39.0))
+    inner_glow.polygon = inner_points
+    inner_glow.color = Color(0.24, 0.86, 1.0, 0.16)
+    add_child(inner_glow)
 
 func _exit_tree() -> void:
     if slow_motion_active:
@@ -88,6 +112,10 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
     animation_clock += delta
+    if is_instance_valid(character_aura):
+        var aura_pulse: float = 1.0 + sin(animation_clock * 4.2) * 0.045
+        character_aura.scale = Vector2(aura_pulse, aura_pulse)
+        character_aura.modulate.a = 0.52 + sin(animation_clock * 3.1) * 0.12
     if sliding:
         return
     if not is_on_floor():
