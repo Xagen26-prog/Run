@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://scenes/Coin.tscn" id="12"]
 [ext_resource type="Texture2D" path="res://assets/sprites/backgrounds/castle.svg" id="13"]
 [ext_resource type="PackedScene" path="res://scenes/WeatherOverlay.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://scenes/SecretCoinZone.tscn" id="15"]
 
 [sub_resource type="RectangleShape2D" id="ground_shape"]
 size = Vector2(22000, 100)
@@ -104,3 +105,6 @@ position = Vector2(5800, 450)
 [node name="WeatherOverlay" parent="." instance=ExtResource("14")]
 effect_mode = 4
 intensity = 0.28
+
+[node name="SecretCoinZone" parent="." instance=ExtResource("15")]
+position = Vector2(8200, 540)
