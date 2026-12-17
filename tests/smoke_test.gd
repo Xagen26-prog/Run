@@ -110,6 +110,11 @@ func _run_smoke_tests() -> void:
             if instance.get_node_or_null("HUD") == null:
                 push_error("В уровне нет HUD: " + scene_path)
                 failed += 1
+            else:
+                var level_hud: RunnerHUD = instance.get_node("HUD") as RunnerHUD
+                if level_hud.boss_bar.visible or level_hud.boss_label.visible:
+                    push_error("Полоса здоровья босса видна до встречи: " + scene_path)
+                    failed += 1
             if instance.get_node_or_null("MidwayCheckpoint") == null:
                 push_error("В уровне нет контрольной точки: " + scene_path)
                 failed += 1
@@ -185,6 +190,18 @@ func _run_smoke_tests() -> void:
             var boss: Node = instance.get_node("Boss")
             if not bool(boss.get("visible")):
                 push_error("Босс не появляется в арене: " + scene_path)
+                failed += 1
+            if int(boss.get("collision_layer")) != 0:
+                push_error("Босс блокирует автоматическое движение в арене: " + scene_path)
+                failed += 1
+            if not bool(player.get("arena_mode")) or is_zero_approx(float(player.get("arena_move_direction"))):
+                push_error("Игрок не бежит автоматически на арене: " + scene_path)
+                failed += 1
+            if not bool((instance.get_node("HUD") as RunnerHUD).boss_bar.visible):
+                push_error("Полоса здоровья не появилась при встрече с боссом: " + scene_path)
+                failed += 1
+            if RunnerPlayer.JUMP_VELOCITY > -650.0:
+                push_error("Высота прыжка не увеличена: " + scene_path)
                 failed += 1
             var boss_health: int = int(boss.get("health"))
             boss.set("vulnerable", true)
