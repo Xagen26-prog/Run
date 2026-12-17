@@ -49,6 +49,34 @@ func _add_visual_polish() -> void:
         outline.scale = Vector2(1.13, 1.13)
         outline.z_index = -1
         visual.add_child(outline)
+        var body_color: Color = source_shape.color
+        var accent_color: Color = Color.from_hsv(fposmod(body_color.h + 0.12, 1.0), minf(body_color.s + 0.18, 0.95), minf(body_color.v + 0.28, 1.0), 0.96)
+        var armor_color: Color = body_color.darkened(0.24)
+        var crest: Polygon2D = Polygon2D.new()
+        crest.name = "SignatureCrest"
+        crest.polygon = PackedVector2Array([Vector2(-13,-25),Vector2(-7,-36),Vector2(0,-29),Vector2(7,-36),Vector2(13,-25),Vector2(8,-20),Vector2(-8,-20)])
+        crest.color = accent_color
+        visual.add_child(crest)
+        var armor: Polygon2D = Polygon2D.new()
+        armor.name = "ChestArmor"
+        armor.polygon = PackedVector2Array([Vector2(-13,1),Vector2(-8,-5),Vector2(8,-5),Vector2(13,1),Vector2(9,13),Vector2(0,17),Vector2(-9,13)])
+        armor.color = armor_color
+        visual.add_child(armor)
+        var armor_glint: Polygon2D = Polygon2D.new()
+        armor_glint.name = "ChestGlint"
+        armor_glint.polygon = PackedVector2Array([Vector2(-8,1),Vector2(-4,-2),Vector2(0,0),Vector2(-3,4),Vector2(-6,9)])
+        armor_glint.color = accent_color.lightened(0.2)
+        visual.add_child(armor_glint)
+        var left_mark: Polygon2D = Polygon2D.new()
+        left_mark.name = "LeftArmorMark"
+        left_mark.polygon = PackedVector2Array([Vector2(-21,-2),Vector2(-14,-7),Vector2(-12,3),Vector2(-18,8)])
+        left_mark.color = accent_color.darkened(0.12)
+        visual.add_child(left_mark)
+        var right_mark: Polygon2D = Polygon2D.new()
+        right_mark.name = "RightArmorMark"
+        right_mark.polygon = PackedVector2Array([Vector2(21,-2),Vector2(14,-7),Vector2(12,3),Vector2(18,8)])
+        right_mark.color = accent_color.darkened(0.12)
+        visual.add_child(right_mark)
         visual.move_child(outline, 0)
     var shadow: Polygon2D = Polygon2D.new()
     shadow.name = "GroundShadow"
