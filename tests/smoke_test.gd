@@ -83,6 +83,11 @@ func _initialize() -> void:
 
 func _run_smoke_tests() -> void:
     var failed: int = 0
+    var game_manager: Node = root.get_node_or_null("GameManager")
+    if game_manager == null:
+        push_error("Smoke test: автозагрузка GameManager недоступна")
+        quit(1)
+        return
     for scene_path: String in SCENE_PATHS:
         var packed_scene: PackedScene = load(scene_path) as PackedScene
         if packed_scene == null:
@@ -92,7 +97,7 @@ func _run_smoke_tests() -> void:
         var instance: Node = packed_scene.instantiate()
         if scene_path.begins_with("res://scenes/Level"):
             var level_number: int = int(scene_path.get_file().trim_prefix("Level").trim_suffix(".tscn"))
-            root.get_node("GameManager").set("current_level", level_number)
+            game_manager.set("current_level", level_number)
             root.add_child(instance)
             if instance.get_node_or_null("Player") == null:
                 push_error("В уровне нет Player: " + scene_path)
