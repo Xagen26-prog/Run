@@ -15,8 +15,11 @@ class_name RunnerHUD
 
 func _ready() -> void:
     process_mode = Node.PROCESS_MODE_ALWAYS
+    add_to_group("game_hud")
     _apply_saved_ui_scale()
     _apply_hud_visual_style()
+    _layout_hud()
+    get_viewport().size_changed.connect(_layout_hud)
     pause_panel.process_mode = Node.PROCESS_MODE_ALWAYS
     pause_panel.visible = GameManager.is_paused
     resume_button.pressed.connect(_resume)
@@ -102,6 +105,38 @@ func _apply_hud_visual_style() -> void:
     pause_box.set_border_width_all(3)
     pause_box.set_corner_radius_all(18)
     $PausePanel/Panel.add_theme_stylebox_override("panel", pause_box)
+
+func _layout_hud() -> void:
+    var viewport_size: Vector2 = get_viewport().get_visible_rect().size
+    var compact: bool = viewport_size.x < 900.0 or viewport_size.y < 560.0
+    var margin: float = clampf(viewport_size.x * 0.022, 12.0, 28.0)
+    var top: float = clampf(viewport_size.y * 0.025, 8.0, 20.0)
+    var hud_height: float = clampf(viewport_size.y * 0.145, 76.0, 108.0)
+    $Panel.offset_bottom = hud_height
+    health_label.position = Vector2(margin, top)
+    health_label.size = Vector2(viewport_size.x * 0.15, hud_height - top)
+    score_label.position = Vector2(viewport_size.x * 0.30, top)
+    score_label.size = Vector2(viewport_size.x * 0.23, hud_height - top)
+    coins_label.position = Vector2(viewport_size.x * 0.58, top)
+    coins_label.size = Vector2(viewport_size.x * 0.23, hud_height - top)
+    pause_button.position = Vector2(viewport_size.x - margin - (112.0 if compact else 150.0), top - 3.0)
+    pause_button.size = Vector2(112.0 if compact else 150.0, hud_height - top - 5.0)
+    var scale_factor: float = clampf(viewport_size.x / 1280.0, 0.72, 1.0) if compact else 1.0
+    health_label.add_theme_font_size_override("font_size", roundi(38.0 * scale_factor))
+    score_label.add_theme_font_size_override("font_size", roundi(34.0 * scale_factor))
+    coins_label.add_theme_font_size_override("font_size", roundi(34.0 * scale_factor))
+    pause_button.add_theme_font_size_override("font_size", roundi(29.0 * scale_factor))
+    var backing: ColorRect = $Panel/HudGlassBacking as ColorRect
+    if backing != null:
+        backing.size = Vector2(viewport_size.x, hud_height)
+    var edge: ColorRect = $Panel/HudTopEdge as ColorRect
+    if edge != null:
+        edge.position = Vector2(0.0, hud_height - 3.0)
+        edge.size = Vector2(viewport_size.x, 3.0)
+    boss_label.position = Vector2((viewport_size.x - 300.0) * 0.5, hud_height + 8.0)
+    boss_bar.position = Vector2((viewport_size.x - 380.0) * 0.5, hud_height + 42.0)
+    boss_bar.size = Vector2(minf(380.0, viewport_size.x * 0.62), 22.0)
+    oxygen_label.position = Vector2(viewport_size.x * 0.42, hud_height - 30.0)
 
 func _style_button(button: Button, base_color: Color, edge_color: Color) -> void:
     var normal: StyleBoxFlat = StyleBoxFlat.new()
