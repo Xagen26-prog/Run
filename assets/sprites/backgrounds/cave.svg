@@ -1,16 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
-<defs>
- <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#171b36"/><stop offset="1" stop-color="#555d87"/></linearGradient>
- <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#30344f"/><stop offset="1" stop-color="#171c2d"/></linearGradient>
- <radialGradient id="glow"><stop stop-color="#71e2da" stop-opacity=".5"/><stop offset="1" stop-color="#71e2da" stop-opacity="0"/></radialGradient>
-</defs>
-<rect width="1280" height="720" fill="url(#sky)"/>
-<circle cx="1010" cy="145" r="170" fill="url(#glow)"/>
-<circle cx="1010" cy="145" r="48" fill="#71e2da" opacity=".72"/>
-<path d="M0 455 Q150 350 310 440 T640 415 T960 435 T1280 390 V720 H0Z" fill="#424969" opacity=".78"/>
-<path d="M0 520 Q170 410 340 510 T680 475 T1010 500 T1280 455 V720 H0Z" fill="#30344f" opacity=".9"/>
-<path d="M0 585 Q170 500 360 570 T720 545 T1050 570 T1280 535 V720 H0Z" fill="url(#ground)"/>
-<g fill="#71e2da" opacity=".72"><path d="M130 610 L185 425 L235 610Z M205 610 L245 485 L285 610Z M1010 610 L1060 390 L1115 610Z M1090 610 L1140 470 L1190 610Z"/></g><g stroke="#d9ffff" stroke-width="5" opacity=".6"><path d="M185 425 L185 610 M1060 390 L1060 610"/></g>
-<path d="M0 645 Q180 610 360 646 T720 630 T1080 650 T1280 625 V720 H0Z" fill="#171c2d"/>
-<g fill="#71e2da" opacity=".55"><circle cx="80" cy="540" r="4"/><circle cx="410" cy="510" r="3"/><circle cx="790" cy="570" r="5"/><circle cx="1210" cy="535" r="3"/></g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"><defs><linearGradient id="s" y2="1"><stop stop-color="#10162d"/><stop offset="1" stop-color="#344b68"/></linearGradient><linearGradient id="g" y2="1"><stop stop-color="#34485c"/><stop offset="1" stop-color="#101827"/></linearGradient><radialGradient id="gl"><stop stop-color="#65f4e0" stop-opacity=".7"/><stop offset="1" stop-color="#65f4e0" stop-opacity="0"/></radialGradient></defs><rect width="1280" height="720" fill="url(#s)"/><path d="M0 0H1280V190L1190 245 1120 150 1040 265 960 150 870 255 790 145 700 260 610 150 520 260 430 140 350 260 260 145 170 260 90 155 0 250Z" fill="#090f20"/><path d="M0 430L110 320 180 435 260 280 350 455 450 300 530 460 650 280 740 450 850 300 930 455 1050 270 1140 450 1220 320 1280 410V720H0" fill="#25364b"/><path d="M0 565Q180 500 360 565T720 550T1080 570T1280 545V720H0" fill="url(#g)"/><g fill="#69eadb" stroke="#b6fff5" stroke-width="4"><path d="M170 570l40-170 42 170zM980 570l48-220 48 220zM1090 570l30-135 35 135z"/><path d="M420 0l-20 130 40-45 18 105 28-135 18 75 20-130M760 0l-25 110 35-30 20 95 25-175" fill="#537b91" stroke="none"/></g><g fill="url(#gl)"><circle cx="210" cy="480" r="120"/><circle cx="1025" cy="450" r="145"/><circle cx="600" cy="600" r="110"/></g><g fill="#d4ffff"><circle cx="210" cy="470" r="5"/><circle cx="1025" cy="450" r="6"/><circle cx="600" cy="600" r="4"/></g><path d="M0 650Q250 610 500 650T1000 645T1280 650V720H0" fill="#0b1423"/></svg>
