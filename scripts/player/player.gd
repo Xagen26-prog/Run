@@ -101,7 +101,7 @@ func _physics_process(delta: float) -> void:
         var forward: float = -1.0 if invert_controls else 1.0
         velocity.x = RUN_SPEED * run_speed_multiplier * forward + wind_force
 
-    if is_on_floor() and ice_friction < 1.0 and knockback_timer <= 0.0:
+    if is_on_floor() and ice_friction < 1.0 and knockback_timer <= 0.0 and not arena_mode:
         velocity.x = lerpf(velocity.x, RUN_SPEED * run_speed_multiplier + wind_force, ice_friction)
 
     if dashing:
