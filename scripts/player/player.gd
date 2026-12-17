@@ -210,12 +210,15 @@ func jump() -> void:
         var jump_multiplier: float = 1.45 if can_mega_jump else 1.0
         velocity.y = JUMP_VELOCITY * jump_multiplier * gravity_direction
         jumps_used = 1
+        AudioManager.play_sfx("jump")
     elif is_on_wall() and can_wall_jump:
         velocity.y = JUMP_VELOCITY * gravity_direction
         velocity.x = get_wall_normal().x * RUN_SPEED * 1.2
+        AudioManager.play_sfx("jump")
     elif can_double_jump and jumps_used < 2:
         velocity.y = DOUBLE_JUMP_VELOCITY * gravity_direction
         jumps_used += 1
+        AudioManager.play_sfx("jump")
 
 func start_dash() -> void:
     if not can_dash or is_on_floor() or dashing or dash_charges <= 0:
@@ -249,6 +252,7 @@ func take_damage(amount: int) -> void:
         shield_timer.timeout.connect(_clear_invulnerability)
         return
     health = maxi(health - amount, 0)
+    AudioManager.play_sfx("hit")
     AudioManager.set_intensity(1.8)
     if OS.has_feature("android"):
         Input.vibrate_handheld(90)
@@ -272,6 +276,7 @@ func _clear_invulnerability() -> void:
     flash_clock = 0.0
 
 func stomp_bounce() -> void:
+    AudioManager.play_sfx("stomp")
     velocity.y = JUMP_VELOCITY * 0.72 * gravity_direction
     combo += 1
     AudioManager.set_intensity(1.4 if combo >= 3 else 1.0)
