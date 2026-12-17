@@ -40,6 +40,16 @@ func _process(delta: float) -> void:
 func _add_visual_polish() -> void:
     if visual == null:
         return
+    if visual is Polygon2D:
+        var source_shape: Polygon2D = visual as Polygon2D
+        var outline: Polygon2D = Polygon2D.new()
+        outline.name = "SilhouetteOutline"
+        outline.polygon = source_shape.polygon
+        outline.color = Color(0.025, 0.045, 0.075, 0.92)
+        outline.scale = Vector2(1.13, 1.13)
+        outline.z_index = -1
+        visual.add_child(outline)
+        visual.move_child(outline, 0)
     var shadow: Polygon2D = Polygon2D.new()
     shadow.name = "GroundShadow"
     shadow.polygon = PackedVector2Array([Vector2(-24, 20), Vector2(-16, 15), Vector2(16, 15), Vector2(24, 20), Vector2(16, 24), Vector2(-16, 24)])
