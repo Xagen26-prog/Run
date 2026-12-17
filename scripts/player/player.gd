@@ -20,6 +20,7 @@ const SLOW_MOTION_SCALE: float = 0.45
 const GRAPPLE_SPEED: float = 620.0
 const JUMP_BUFFER_TIME: float = 0.18
 const COYOTE_TIME: float = 0.14
+const TOUCH_GESTURE_GRACE: float = 0.10
 
 @export var max_health: int = 3
 @export var can_double_jump: bool = false
@@ -51,6 +52,7 @@ var slide_timer: float = 0.0
 var touch_start: Vector2 = Vector2.ZERO
 var touch_active: bool = false
 var touch_gesture_consumed: bool = false
+var touch_jump_delay: float = 0.0
 var combo: int = 0
 var knockback_timer: float = 0.0
 var knockback_direction: float = -1.0
@@ -148,6 +150,10 @@ func _physics_process(delta: float) -> void:
 
     up_direction = Vector2.UP if gravity_direction > 0.0 else Vector2.DOWN
     jump_buffer_timer = maxf(jump_buffer_timer - delta, 0.0)
+    if touch_jump_delay > 0.0:
+        touch_jump_delay = maxf(touch_jump_delay - delta, 0.0)
+        if touch_jump_delay <= 0.0 and touch_active and not touch_gesture_consumed:
+            request_jump()
     obstacle_hop_cooldown = maxf(obstacle_hop_cooldown - delta, 0.0)
     run_dust_clock = maxf(run_dust_clock - delta, 0.0)
     dash_trail_clock = maxf(dash_trail_clock - delta, 0.0)
@@ -201,8 +207,8 @@ func _physics_process(delta: float) -> void:
 
     if Input.is_action_just_pressed("jump"):
         request_jump()
-    if Input.is_action_just_released("jump") and velocity.y * gravity_direction < -180.0:
-        velocity.y *= 0.52
+    if Input.is_action_just_released("jump"):
+        _cut_jump()
     if jump_buffer_timer > 0.0:
         jump()
     if Input.is_action_just_pressed("slide"):
@@ -222,7 +228,7 @@ func _physics_process(delta: float) -> void:
         velocity.y = JUMP_VELOCITY * 0.92 * gravity_direction
         obstacle_hop_cooldown = 0.55
 
-    if global_position.y > 1100.0:
+    if global_position.y > 1100.0 or global_position.y < -420.0:
         take_damage(max_health)
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -234,11 +240,16 @@ func _unhandled_input(event: InputEvent) -> void:
             touch_start = touch.position
             touch_active = not _is_touch_over_hud(touch.position)
             touch_gesture_consumed = false
+            touch_jump_delay = TOUCH_GESTURE_GRACE if touch_active else 0.0
         elif touch_active:
             if not touch_gesture_consumed:
-                request_jump()
+                if touch_jump_delay > 0.0:
+                    request_jump()
+                else:
+                    _cut_jump()
             touch_active = false
             touch_gesture_consumed = false
+            touch_jump_delay = 0.0
     elif event is InputEventScreenDrag and touch_active:
         var drag: InputEventScreenDrag = event
         var drag_delta: Vector2 = drag.position - touch_start
@@ -246,15 +257,23 @@ func _unhandled_input(event: InputEvent) -> void:
             arena_move_direction = signf(drag_delta.x)
             arena_move_timer = 0.32
             touch_gesture_consumed = true
+            touch_jump_delay = 0.0
+            jump_buffer_timer = 0.0
         elif drag_delta.y > SWIPE_THRESHOLD:
             start_slide()
             touch_gesture_consumed = true
+            touch_jump_delay = 0.0
+            jump_buffer_timer = 0.0
         elif drag_delta.x > SWIPE_THRESHOLD and not is_on_floor():
             start_dash()
             touch_gesture_consumed = true
+            touch_jump_delay = 0.0
+            jump_buffer_timer = 0.0
         elif drag_delta.y < -SWIPE_THRESHOLD and not is_on_floor():
             _activate_air_ability(drag_delta.x)
             touch_gesture_consumed = true
+            touch_jump_delay = 0.0
+            jump_buffer_timer = 0.0
 
 func _is_touch_over_hud(screen_position: Vector2) -> bool:
     var huds: Array[Node] = get_tree().get_nodes_in_group("game_hud")
@@ -324,6 +343,10 @@ func _process_contacts(impact_velocity_y: float) -> void:
 
 func request_jump() -> void:
     jump_buffer_timer = JUMP_BUFFER_TIME
+
+func _cut_jump() -> void:
+    if velocity.y * gravity_direction < -180.0:
+        velocity.y *= 0.52
 
 func jump() -> void:
     if sliding:
