@@ -167,7 +167,7 @@ func _update_score(value: int) -> void:
 
 func _update_coins(value: int) -> void:
     var coins_to_life: int = 10 - (value % 10)
-    coins_label.text = "Монеты: %d  ♥ через %d" % [value, coins_to_life]
+    coins_label.text = "Монеты %d  ♥ %d/10" % [value, 10 - coins_to_life]
 
 func _update_oxygen(value: float) -> void:
     oxygen_label.text = "Кислород: %d%%" % int(value)
