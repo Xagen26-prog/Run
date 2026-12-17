@@ -62,7 +62,7 @@ func _ready() -> void:
     health = max_health
     GameManager.health = health
     GameManager.health_changed.emit(health)
-    shield_active = GameManager.has_upgrade("shield")
+    shield_active = GameManager.has_upgrade("shield") or GameManager.has_upgrade("fire_shield")
     can_double_jump = GameManager.has_upgrade("double_jump")
     can_dash = GameManager.has_upgrade("dash") or GameManager.has_upgrade("air_dash") or GameManager.has_upgrade("double_dash")
     can_wall_jump = GameManager.has_upgrade("wall_jump")
