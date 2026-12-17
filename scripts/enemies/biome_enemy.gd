@@ -58,19 +58,20 @@ func _pouncer_ai() -> void:
                 state_clock = 0.0
 
 func _flyer_ai() -> void:
+    var horizontal_direction: float = direction
     match state:
         0:
-            velocity = Vector2(-move_speed, sin(state_clock * 3.0) * 70.0)
+            velocity = Vector2(horizontal_direction * move_speed * 0.65, sin(state_clock * 3.0) * 70.0)
             if state_clock > cycle_time:
                 state = 1
                 state_clock = 0.0
         1:
-            velocity = Vector2(-move_speed * attack_speed, 170.0)
+            velocity = Vector2(horizontal_direction * move_speed * attack_speed, 170.0)
             if state_clock > 0.5:
                 state = 2
                 state_clock = 0.0
         2:
-            velocity = Vector2(-move_speed * 0.4, -150.0)
+            velocity = Vector2(horizontal_direction * move_speed * 0.4, -150.0)
             if state_clock > 0.65:
                 state = 0
                 state_clock = 0.0
@@ -107,13 +108,28 @@ func _turret_ai() -> void:
                 state_clock = 0.0
         1:
             if state_clock > 0.5:
-                projectile_requested.emit(global_position, Vector2.LEFT.rotated(-0.2))
+                var shot_direction: Vector2 = _direction_to_player()
+                projectile_requested.emit(global_position, shot_direction.rotated(-0.16))
+                projectile_requested.emit(global_position, shot_direction)
+                projectile_requested.emit(global_position, shot_direction.rotated(0.16))
                 state = 2
                 state_clock = 0.0
         2:
             if state_clock > 1.5:
                 state = 0
                 state_clock = 0.0
+
+func _direction_to_player() -> Vector2:
+    var players: Array[Node] = get_tree().get_nodes_in_group("player")
+    if players.is_empty():
+        return Vector2(direction, 0.0)
+    var target: Node2D = players[0] as Node2D
+    if target == null:
+        return Vector2(direction, 0.0)
+    var offset: Vector2 = target.global_position - global_position
+    if absf(offset.x) > 4.0:
+        direction = signf(offset.x)
+    return offset.normalized()
 
 func _spawn_projectile(origin: Vector2, shot_direction: Vector2) -> void:
     var projectile: EnemyProjectile = PROJECTILE_SCENE.instantiate() as EnemyProjectile
