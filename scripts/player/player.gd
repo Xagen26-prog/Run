@@ -37,11 +37,15 @@ var touch_active: bool = false
 var combo: int = 0
 var knockback_timer: float = 0.0
 var knockback_direction: float = -1.0
+var shield_active: bool = false
 var knockback_timer: float = 0.0
 var knockback_direction: float = -1.0
 
 func _ready() -> void:
+    if GameManager.has_upgrade("heart"):
+        max_health += 1
     health = max_health
+    shield_active = GameManager.has_upgrade("shield")
     can_double_jump = GameManager.has_upgrade("double_jump")
     can_dash = GameManager.has_upgrade("dash")
     add_to_group("player")
@@ -159,6 +163,9 @@ func _end_slide() -> void:
 func take_damage(amount: int) -> void:
     if invulnerable:
         return
+    if shield_active:
+        shield_active = false
+        return
     health = maxi(health - amount, 0)
     health_changed.emit(health)
     GameManager.damage_player(amount)
@@ -177,4 +184,5 @@ func _clear_invulnerability() -> void:
 func stomp_bounce() -> void:
     velocity.y = JUMP_VELOCITY * 0.72
     combo += 1
-    GameManager.add_score(100 * mini(combo, 8))
+    var combo_limit: int = 12 if GameManager.has_upgrade("combo") else 8
+    GameManager.add_score(100 * mini(combo, combo_limit))
