@@ -20,10 +20,12 @@ var mechanic_clock: float = 0.0
 var lava_y: float = LAVA_START_Y
 var oxygen: float = 100.0
 var hazard_clock: float = 0.0
+var active_biome_zone: int = -1
 
 func _ready() -> void:
     super._ready()
     AudioManager.start_biome_music(biome + 1)
+    call_deferred("_build_biome_zones")
 
 func _physics_process(delta: float) -> void:
     mechanic_clock += delta
@@ -52,6 +54,7 @@ func _physics_process(delta: float) -> void:
             _cyber_effect()
         Biome.SPACE:
             _space_effect()
+    _apply_biome_zone_effect()
 
 func _desert_effect() -> void:
     if fmod(mechanic_clock, 9.0) < 3.0:
@@ -156,3 +159,85 @@ func _update_biome_hazards(delta: float) -> void:
     hazard.lifetime = 3.0
     hazard.position = player.position + spawn_offset
     add_child(hazard)
+
+func _build_biome_zones() -> void:
+    var zone_positions: Array[float] = [1750.0, 5600.0, 8900.0, 14500.0, 17700.0]
+    for i: int in range(zone_positions.size()):
+        var zone: Area2D = Area2D.new()
+        zone.name = "BiomeChallengeZone_%d" % i
+        zone.position = Vector2(zone_positions[i], FLOOR_Y - 48.0)
+        zone.collision_layer = 0
+        zone.collision_mask = 2
+        add_child(zone)
+        var shape_node: CollisionShape2D = CollisionShape2D.new()
+        var rectangle: RectangleShape2D = RectangleShape2D.new()
+        rectangle.size = Vector2(220.0, 96.0)
+        shape_node.shape = rectangle
+        zone.add_child(shape_node)
+        var field: Polygon2D = Polygon2D.new()
+        field.polygon = PackedVector2Array([Vector2(-110, 38), Vector2(-85, -38), Vector2(85, -38), Vector2(110, 38)])
+        field.color = _biome_zone_color()
+        field.z_index = -1
+        zone.add_child(field)
+        var marker: Polygon2D = Polygon2D.new()
+        marker.polygon = PackedVector2Array([Vector2(-14, -20), Vector2(0, -34), Vector2(14, -20), Vector2(0, -6)])
+        marker.color = Color(1.0, 0.96, 0.72, 0.9)
+        zone.add_child(marker)
+        zone.body_entered.connect(_on_biome_zone_entered.bind(i))
+        zone.body_exited.connect(_on_biome_zone_exited.bind(i))
+
+func _biome_zone_color() -> Color:
+    match biome:
+        Biome.DESERT:
+            return Color(0.86, 0.62, 0.25, 0.28)
+        Biome.CAVE:
+            return Color(0.45, 0.43, 0.62, 0.32)
+        Biome.ICE:
+            return Color(0.45, 0.85, 1.0, 0.32)
+        Biome.VOLCANO:
+            return Color(1.0, 0.25, 0.08, 0.35)
+        Biome.CASTLE:
+            return Color(0.72, 0.76, 0.88, 0.3)
+        Biome.WATER:
+            return Color(0.08, 0.55, 0.92, 0.32)
+        Biome.SKY:
+            return Color(0.62, 0.92, 1.0, 0.3)
+        Biome.CYBER:
+            return Color(0.85, 0.15, 1.0, 0.3)
+        Biome.SPACE:
+            return Color(0.3, 0.45, 1.0, 0.34)
+    return Color(0.4, 0.8, 0.9, 0.3)
+
+func _on_biome_zone_entered(body: Node2D, zone_index: int) -> void:
+    if body is RunnerPlayer:
+        active_biome_zone = zone_index
+        if biome == Biome.VOLCANO:
+            (body as RunnerPlayer).take_damage(1, global_position)
+
+func _on_biome_zone_exited(body: Node2D, zone_index: int) -> void:
+    if body is RunnerPlayer and active_biome_zone == zone_index:
+        active_biome_zone = -1
+
+func _apply_biome_zone_effect() -> void:
+    if active_biome_zone < 0:
+        return
+    match biome:
+        Biome.DESERT:
+            player.run_speed_multiplier = 0.58
+        Biome.CAVE:
+            player.gravity_multiplier = 1.35
+        Biome.ICE:
+            player.ice_friction = 0.62
+        Biome.VOLCANO:
+            player.run_speed_multiplier = 0.82
+        Biome.CASTLE:
+            player.wind_force += 150.0 * mechanic_strength
+        Biome.WATER:
+            player.gravity_multiplier = 0.34
+            player.wind_force -= 95.0 * mechanic_strength
+        Biome.SKY:
+            player.wind_force += 135.0 * mechanic_strength
+        Biome.CYBER:
+            player.run_speed_multiplier = 0.62
+        Biome.SPACE:
+            player.gravity_multiplier = 0.28
