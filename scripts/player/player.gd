@@ -76,7 +76,7 @@ var landing_squash: float = 0.0
 var was_on_floor: bool = false
 
 func _ready() -> void:
-    max_health += mini(int(GameManager.coins / 10), 5)
+    max_health += int(GameManager.coins / 10)
     if GameManager.has_upgrade("heart"):
         max_health += 1
     GameManager.extra_life_awarded.connect(_on_extra_life_awarded)
