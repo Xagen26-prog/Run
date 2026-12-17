@@ -18,6 +18,7 @@ var score: int = 0
 var current_level: int = 1
 var unlocked_upgrades: Array[String] = []
 var is_paused: bool = false
+var settings_return_scene: String = ""
 var checkpoint_level: int = 0
 var checkpoint_position: Vector2 = Vector2.ZERO
 var best_score: int = 0
