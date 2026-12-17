@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/SandScorpion.tscn" id="2"]
@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://scenes/Checkpoint.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://scenes/Coin.tscn" id="12"]
 [ext_resource type="Texture2D" path="res://assets/sprites/backgrounds/desert.svg" id="13"]
+[ext_resource type="PackedScene" path="res://scenes/WeatherOverlay.tscn" id="14"]
 
 [sub_resource type="RectangleShape2D" id="ground_shape"]
 size = Vector2(22000, 100)
@@ -99,3 +100,7 @@ position = Vector2(5400, 510)
 [node name="Coin6" parent="." instance=ExtResource("12")]
 position = Vector2(5800, 450)
 
+
+[node name="WeatherOverlay" parent="." instance=ExtResource("14")]
+effect_mode = 3
+intensity = 0.28
