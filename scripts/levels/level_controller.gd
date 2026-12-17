@@ -356,9 +356,9 @@ func _create_solid_box(node_name: String, center: Vector2, dimensions: Vector2, 
     var rectangle: RectangleShape2D = RectangleShape2D.new()
     rectangle.size = dimensions
     shape_node.shape = rectangle
-    if node_name == "StoneBlock":
+    if node_name == "StoneBlock" or node_name == "AirPlatform":
         shape_node.one_way_collision = true
-        shape_node.one_way_collision_margin = 10.0
+        shape_node.one_way_collision_margin = 18.0
     body.add_child(shape_node)
 
     var visual: Polygon2D = Polygon2D.new()
