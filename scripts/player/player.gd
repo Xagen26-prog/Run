@@ -329,7 +329,7 @@ func jump() -> void:
     if sliding:
         _end_slide()
     if is_on_floor() or coyote_timer > 0.0:
-        _perform_jump(JUMP_VELOCITY * (1.45 if can_mega_jump else 1.0))
+        _perform_jump(1.45 if can_mega_jump else 1.0)
     elif is_on_wall() and can_wall_jump:
         var wall_normal: Vector2 = get_wall_normal()
         _perform_jump(1.0)
