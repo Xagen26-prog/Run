@@ -12,10 +12,15 @@ var boss_started: bool = false
 func _ready() -> void:
     boss.defeated.connect(_on_boss_defeated)
     player.died.connect(_on_player_died)
+    boss.visible = false
+    boss.collision_layer = 0
+    boss.set_physics_process(false)
 
 func _process(_delta: float) -> void:
     if not boss_started and player.global_position.x >= BOSS_TRIGGER_X:
         boss_started = true
+        boss.visible = true
+        boss.collision_layer = 4
         boss.set_physics_process(true)
 
 func _on_boss_defeated() -> void:
