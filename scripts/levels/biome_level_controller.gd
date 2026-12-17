@@ -13,10 +13,13 @@ const SPACE_GRAVITY: float = 0.62
 const LAVA_START_Y: float = 690.0
 const LAVA_RISE_SPEED: float = 8.0
 const OXYGEN_DRAIN: float = 2.5
+const BIOME_HAZARD_SCENE: PackedScene = preload("res://scenes/BossHazard.tscn")
+const HAZARD_INTERVAL: float = 5.2
 
 var mechanic_clock: float = 0.0
 var lava_y: float = LAVA_START_Y
 var oxygen: float = 100.0
+var hazard_clock: float = 0.0
 
 func _ready() -> void:
     super._ready()
@@ -24,6 +27,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
     mechanic_clock += delta
+    _update_biome_hazards(delta)
     player.gravity_multiplier = 1.0
     player.run_speed_multiplier = 1.0
     player.wind_force = 0.0
@@ -89,3 +93,66 @@ func _cyber_effect() -> void:
 func _space_effect() -> void:
     player.gravity_multiplier = SPACE_GRAVITY
     player.wind_force = sin(mechanic_clock * 1.2) * 18.0
+
+func _update_biome_hazards(delta: float) -> void:
+    if boss_started:
+        return
+    hazard_clock += delta
+    if hazard_clock < HAZARD_INTERVAL:
+        return
+    hazard_clock = 0.0
+
+    var hazard_kind: String = "shockwave"
+    var spawn_offset: Vector2 = Vector2(560.0, 0.0)
+    var travel_direction: Vector2 = Vector2.LEFT
+    var hazard_speed: float = 300.0
+
+    match biome:
+        Biome.DESERT:
+            hazard_kind = "sand_burst"
+            spawn_offset = Vector2(590.0, 12.0)
+        Biome.CAVE:
+            hazard_kind = "falling_rock"
+            spawn_offset = Vector2(360.0, -250.0)
+            travel_direction = Vector2.DOWN
+            hazard_speed = 360.0
+        Biome.ICE:
+            hazard_kind = "ice_shard"
+            spawn_offset = Vector2(590.0, -12.0)
+            hazard_speed = 390.0
+        Biome.VOLCANO:
+            hazard_kind = "lava_burst"
+            spawn_offset = Vector2(560.0, 20.0)
+            hazard_speed = 340.0
+        Biome.CASTLE:
+            hazard_kind = "falling_rock"
+            spawn_offset = Vector2(410.0, -230.0)
+            travel_direction = Vector2.DOWN
+            hazard_speed = 320.0
+        Biome.WATER:
+            hazard_kind = "tentacle"
+            spawn_offset = Vector2(560.0, 18.0)
+            hazard_speed = 280.0
+        Biome.SKY:
+            hazard_kind = "lightning"
+            spawn_offset = Vector2(390.0, -250.0)
+            travel_direction = Vector2.DOWN
+            hazard_speed = 420.0
+        Biome.CYBER:
+            hazard_kind = "glitch_pulse"
+            spawn_offset = Vector2(560.0, 0.0)
+            hazard_speed = 360.0
+        Biome.SPACE:
+            hazard_kind = "meteor"
+            spawn_offset = Vector2(420.0, -260.0)
+            travel_direction = Vector2.DOWN
+            hazard_speed = 380.0
+
+    var hazard: BossArenaHazard = BIOME_HAZARD_SCENE.instantiate() as BossArenaHazard
+    hazard.hazard_kind = hazard_kind
+    hazard.direction = travel_direction
+    hazard.speed = hazard_speed * mechanic_strength
+    hazard.telegraph_time = 0.5
+    hazard.lifetime = 3.0
+    hazard.position = player.position + spawn_offset
+    add_child(hazard)
