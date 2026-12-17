@@ -18,6 +18,8 @@ const KNOCKBACK_SPEED: float = 260.0
 const SLOW_MOTION_DURATION: float = 3.0
 const SLOW_MOTION_SCALE: float = 0.45
 const GRAPPLE_SPEED: float = 620.0
+const JUMP_BUFFER_TIME: float = 0.18
+const COYOTE_TIME: float = 0.14
 
 @export var max_health: int = 3
 @export var can_double_jump: bool = false
@@ -59,6 +61,9 @@ var slow_motion_timer: float = 0.0
 var animation_clock: float = 0.0
 var arena_move_timer: float = 0.0
 var arena_move_direction: float = 0.0
+var jump_buffer_timer: float = 0.0
+var coyote_timer: float = 0.0
+var obstacle_hop_cooldown: float = 0.0
 
 func _ready() -> void:
     if GameManager.has_upgrade("heart"):
@@ -102,6 +107,12 @@ func _physics_process(delta: float) -> void:
             _end_slow_motion()
 
     up_direction = Vector2.UP if gravity_direction > 0.0 else Vector2.DOWN
+    jump_buffer_timer = maxf(jump_buffer_timer - delta, 0.0)
+    obstacle_hop_cooldown = maxf(obstacle_hop_cooldown - delta, 0.0)
+    if is_on_floor():
+        coyote_timer = COYOTE_TIME
+    else:
+        coyote_timer = maxf(coyote_timer - delta, 0.0)
     if not is_on_floor():
         velocity.y += GRAVITY * gravity_multiplier * gravity_direction * delta
     else:
@@ -144,6 +155,8 @@ func _physics_process(delta: float) -> void:
             _end_slide()
 
     if Input.is_action_just_pressed("jump"):
+        request_jump()
+    if jump_buffer_timer > 0.0:
         jump()
     if Input.is_action_just_pressed("slide"):
         start_slide()
@@ -155,6 +168,9 @@ func _physics_process(delta: float) -> void:
     var impact_velocity_y: float = velocity.y
     move_and_slide()
     _process_contacts(impact_velocity_y)
+    if is_on_wall() and not arena_mode and obstacle_hop_cooldown <= 0.0 and is_on_floor() and not sliding:
+        velocity.y = JUMP_VELOCITY * 0.92 * gravity_direction
+        obstacle_hop_cooldown = 0.55
 
     if global_position.y > 1100.0:
         take_damage(max_health)
@@ -165,9 +181,8 @@ func _unhandled_input(event: InputEvent) -> void:
         if touch.pressed:
             touch_start = touch.position
             touch_active = true
+            request_jump()
         else:
-            if touch_active and touch.position.distance_to(touch_start) < SWIPE_THRESHOLD:
-                jump()
             touch_active = false
     elif event is InputEventScreenDrag and touch_active:
         var drag: InputEventScreenDrag = event
@@ -244,19 +259,26 @@ func _process_contacts(impact_velocity_y: float) -> void:
             else:
                 velocity.y = JUMP_VELOCITY * 0.35 * gravity_direction
 
+func request_jump() -> void:
+    jump_buffer_timer = JUMP_BUFFER_TIME
+
 func jump() -> void:
     if sliding:
         _end_slide()
-    if is_on_floor():
+    if is_on_floor() or coyote_timer > 0.0:
+        jump_buffer_timer = 0.0
+        coyote_timer = 0.0
         var jump_multiplier: float = 1.45 if can_mega_jump else 1.0
         velocity.y = JUMP_VELOCITY * jump_multiplier * gravity_direction
         jumps_used = 1
         AudioManager.play_sfx("jump")
     elif is_on_wall() and can_wall_jump:
+        jump_buffer_timer = 0.0
         velocity.y = JUMP_VELOCITY * gravity_direction
         velocity.x = get_wall_normal().x * RUN_SPEED * 1.2
         AudioManager.play_sfx("jump")
     elif can_double_jump and jumps_used < 2:
+        jump_buffer_timer = 0.0
         velocity.y = DOUBLE_JUMP_VELOCITY * gravity_direction
         jumps_used += 1
         AudioManager.play_sfx("jump")
