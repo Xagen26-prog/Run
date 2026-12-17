@@ -50,6 +50,7 @@ var dash_charges: int = 1
 var slide_timer: float = 0.0
 var touch_start: Vector2 = Vector2.ZERO
 var touch_active: bool = false
+var touch_gesture_consumed: bool = false
 var combo: int = 0
 var knockback_timer: float = 0.0
 var knockback_direction: float = -1.0
@@ -222,34 +223,44 @@ func _physics_process(delta: float) -> void:
     if global_position.y > 1100.0:
         take_damage(max_health)
 
-func _input(event: InputEvent) -> void:
+func _unhandled_input(event: InputEvent) -> void:
     if GameManager.is_paused:
         return
     if event is InputEventScreenTouch:
         var touch: InputEventScreenTouch = event
         if touch.pressed:
             touch_start = touch.position
-            touch_active = touch.position.y > 112.0
-            if touch_active:
+            touch_active = not _is_touch_over_hud(touch.position)
+            touch_gesture_consumed = false
+        elif touch_active:
+            if not touch_gesture_consumed:
                 request_jump()
-        else:
             touch_active = false
+            touch_gesture_consumed = false
     elif event is InputEventScreenDrag and touch_active:
         var drag: InputEventScreenDrag = event
         var drag_delta: Vector2 = drag.position - touch_start
         if arena_mode and absf(drag_delta.x) > SWIPE_THRESHOLD and absf(drag_delta.x) > absf(drag_delta.y):
             arena_move_direction = signf(drag_delta.x)
             arena_move_timer = 0.32
-            touch_active = false
+            touch_gesture_consumed = true
         elif drag_delta.y > SWIPE_THRESHOLD:
             start_slide()
-            touch_active = false
+            touch_gesture_consumed = true
         elif drag_delta.x > SWIPE_THRESHOLD and not is_on_floor():
             start_dash()
-            touch_active = false
+            touch_gesture_consumed = true
         elif drag_delta.y < -SWIPE_THRESHOLD and not is_on_floor():
             _activate_air_ability(drag_delta.x)
-            touch_active = false
+            touch_gesture_consumed = true
+
+func _is_touch_over_hud(screen_position: Vector2) -> bool:
+    var huds: Array[Node] = get_tree().get_nodes_in_group("game_hud")
+    for hud_node: Node in huds:
+        var pause_control: Control = hud_node.get_node_or_null("Panel/Pause") as Control
+        if pause_control != null and pause_control.get_global_rect().has_point(screen_position):
+            return true
+    return screen_position.y < 8.0
 
 func _activate_air_ability(horizontal_delta: float) -> void:
     if can_gravity_flip and horizontal_delta < -SWIPE_THRESHOLD:
@@ -316,22 +327,20 @@ func jump() -> void:
     if sliding:
         _end_slide()
     if is_on_floor() or coyote_timer > 0.0:
-        jump_buffer_timer = 0.0
-        coyote_timer = 0.0
-        var jump_multiplier: float = 1.45 if can_mega_jump else 1.0
-        velocity.y = JUMP_VELOCITY * jump_multiplier * gravity_direction
-        jumps_used = 1
-        AudioManager.play_sfx("jump")
+        _perform_jump(JUMP_VELOCITY * (1.45 if can_mega_jump else 1.0))
     elif is_on_wall() and can_wall_jump:
-        jump_buffer_timer = 0.0
-        velocity.y = JUMP_VELOCITY * gravity_direction
-        velocity.x = get_wall_normal().x * RUN_SPEED * 1.2
-        AudioManager.play_sfx("jump")
+        var wall_normal: Vector2 = get_wall_normal()
+        _perform_jump(1.0)
+        velocity.x = wall_normal.x * RUN_SPEED * 1.2
     elif can_double_jump and jumps_used < 2:
-        jump_buffer_timer = 0.0
-        velocity.y = DOUBLE_JUMP_VELOCITY * gravity_direction
-        jumps_used += 1
-        AudioManager.play_sfx("jump")
+        _perform_jump(DOUBLE_JUMP_VELOCITY / JUMP_VELOCITY)
+
+func _perform_jump(multiplier: float) -> void:
+    jump_buffer_timer = 0.0
+    coyote_timer = 0.0
+    velocity.y = JUMP_VELOCITY * multiplier * gravity_direction
+    jumps_used += 1
+    AudioManager.play_sfx("jump")
 
 
 func _spawn_dash_afterimage() -> void:
