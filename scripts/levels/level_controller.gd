@@ -32,6 +32,7 @@ func _ready() -> void:
 
 func _build_stage_content() -> void:
     _build_level_geometry()
+    _build_ambient_decorations()
     _spawn_additional_enemies()
 
 func _process(delta: float) -> void:
@@ -48,6 +49,62 @@ func _process(delta: float) -> void:
         boss.collision_layer = 4
         boss.set_physics_process(true)
         boss.open_weakness(3.0)
+
+func _build_ambient_decorations() -> void:
+    var level_index: int = clampi(GameManager.current_level, 1, 10)
+    var accent: Color = _platform_color().lightened(0.18)
+    var crystal_biome: bool = level_index in [3, 4, 8, 9, 10]
+    for i: int in range(44):
+        var x: float = 520.0 + float(i) * 425.0
+        var variation: float = sin(float(i) * 12.73 + float(level_index) * 2.1)
+        var height: float = 22.0 + absf(variation) * 25.0
+        var cluster: Node2D = Node2D.new()
+        cluster.name = "Scenery_%02d" % i
+        cluster.position = Vector2(x, FLOOR_Y - 49.0)
+        cluster.z_index = -1
+        add_child(cluster)
+        if crystal_biome:
+            var crystal: Polygon2D = Polygon2D.new()
+            crystal.polygon = PackedVector2Array([
+                Vector2(-13.0, 0.0), Vector2(-10.0, -height * 0.72),
+                Vector2(-2.0, -height), Vector2(10.0, -height * 0.62),
+                Vector2(13.0, 0.0)
+            ])
+            crystal.color = accent
+            cluster.add_child(crystal)
+            var crystal_face: Polygon2D = Polygon2D.new()
+            crystal_face.polygon = PackedVector2Array([
+                Vector2(-2.0, -height), Vector2(10.0, -height * 0.62),
+                Vector2(13.0, 0.0), Vector2(1.0, 0.0)
+            ])
+            crystal_face.color = accent.lightened(0.28)
+            cluster.add_child(crystal_face)
+            var crystal_glint: Polygon2D = Polygon2D.new()
+            crystal_glint.polygon = PackedVector2Array([
+                Vector2(-7.0, -height * 0.68), Vector2(-2.0, -height * 0.88),
+                Vector2(-1.0, -height * 0.32), Vector2(-5.0, -height * 0.2)
+            ])
+            crystal_glint.color = Color(0.9, 0.98, 1.0, 0.78)
+            cluster.add_child(crystal_glint)
+        else:
+            for blade_index: int in range(3):
+                var blade: Polygon2D = Polygon2D.new()
+                var side: float = float(blade_index - 1) * 10.0
+                blade.polygon = PackedVector2Array([
+                    Vector2(side - 5.0, 0.0),
+                    Vector2(side - 1.0, -height * (0.65 + float(blade_index % 2) * 0.2)),
+                    Vector2(side + 5.0, -height * (0.35 + float(blade_index % 2) * 0.25)),
+                    Vector2(side + 3.0, 0.0)
+                ])
+                blade.color = accent.darkened(float(blade_index) * 0.12)
+                cluster.add_child(blade)
+            var pebble: Polygon2D = Polygon2D.new()
+            pebble.polygon = PackedVector2Array([
+                Vector2(-19.0, 0.0), Vector2(-14.0, -8.0),
+                Vector2(2.0, -11.0), Vector2(17.0, -5.0), Vector2(20.0, 0.0)
+            ])
+            pebble.color = _block_color().lightened(0.12)
+            cluster.add_child(pebble)
 
 func _build_level_geometry() -> void:
     var old_ground: Node = get_node_or_null("Ground")
