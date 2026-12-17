@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/EnemySlime.tscn" id="2"]
@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/EnemyBee.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://scenes/EnemySpikeTurtle.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://scenes/EnemyPlant.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/Coin.tscn" id="10"]
 
 [sub_resource type="RectangleShape2D" id="ground_shape"]
 size = Vector2(4200, 100)
@@ -67,3 +68,21 @@ position = Vector2(2050, 610)
 
 [node name="Plant" parent="." instance=ExtResource("9")]
 position = Vector2(2440, 610)
+
+[node name="CoinLineA" parent="." instance=ExtResource("10")]
+position = Vector2(430, 520)
+
+[node name="CoinLineB" parent="." instance=ExtResource("10")]
+position = Vector2(480, 470)
+
+[node name="CoinLineC" parent="." instance=ExtResource("10")]
+position = Vector2(530, 520)
+
+[node name="CoinLineD" parent="." instance=ExtResource("10")]
+position = Vector2(1570, 500)
+
+[node name="CoinLineE" parent="." instance=ExtResource("10")]
+position = Vector2(1620, 450)
+
+[node name="CoinLineF" parent="." instance=ExtResource("10")]
+position = Vector2(1670, 500)
