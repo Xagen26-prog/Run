@@ -26,7 +26,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
     visual_clock += delta
-    if is_instance_valid(visual):
+    if alive and is_instance_valid(visual):
         visual.rotation = sin(visual_clock * 5.0 + spawn_x * 0.01) * 0.035
         if is_on_floor():
             visual.scale.y = 1.0 + absf(sin(visual_clock * 7.0)) * 0.035
