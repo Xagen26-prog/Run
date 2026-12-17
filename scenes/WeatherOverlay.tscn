@@ -1,0 +1,22 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/weather_overlay.gd" id="1"]
+[ext_resource type="Shader" path="res://assets/shaders/weather.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="weather_material"]
+shader = ExtResource("2")
+shader_parameter/effect_mode = 0
+shader_parameter/intensity = 0.32
+shader_parameter/effect_color = Color(0.8, 0.9, 1, 0.65)
+
+[node name="WeatherOverlay" type="CanvasLayer"]
+script = ExtResource("1")
+layer = -1
+
+[node name="ColorRect" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+material = SubResource("weather_material")
