@@ -22,6 +22,9 @@ var alive: bool = true
 var visual_clock: float = 0.0
 var hit_stun_timer: float = 0.0
 var hit_flash_timer: float = 0.0
+var enemy_aura: Polygon2D
+var eye_glow: Polygon2D
+var ground_shadow: Polygon2D
 
 func _ready() -> void:
     spawn_x = global_position.x
@@ -36,6 +39,14 @@ func _process(delta: float) -> void:
         visual.rotation = sin(visual_clock * 5.0 + spawn_x * 0.01) * 0.035
         if is_on_floor() and hit_stun_timer <= 0.0:
             visual.scale.y = 1.0 + absf(sin(visual_clock * 7.0)) * 0.035
+        if is_instance_valid(enemy_aura):
+            enemy_aura.rotation = -visual_clock * 0.22
+            var aura_pulse: float = 1.0 + sin(visual_clock * 3.2) * 0.045
+            enemy_aura.scale = Vector2(aura_pulse, aura_pulse)
+        if is_instance_valid(eye_glow):
+            eye_glow.modulate.a = 0.55 + sin(visual_clock * 5.0) * 0.25
+        if is_instance_valid(ground_shadow):
+            ground_shadow.scale.x = 1.0 + minf(absf(velocity.y) / 900.0, 0.18)
 
 func _enemy_silhouette(enemy_name: String) -> PackedVector2Array:
     var key: String = enemy_name.to_lower()
@@ -117,13 +128,29 @@ func _add_visual_polish() -> void:
         lower_glow.polygon = PackedVector2Array([Vector2(-8,18),Vector2(0,12),Vector2(8,18),Vector2(0,22)])
         lower_glow.color = accent_color.lightened(0.35)
         visual.add_child(lower_glow)
-    var shadow: Polygon2D = Polygon2D.new()
-    shadow.name = "GroundShadow"
-    shadow.polygon = PackedVector2Array([Vector2(-24, 20), Vector2(-16, 15), Vector2(16, 15), Vector2(24, 20), Vector2(16, 24), Vector2(-16, 24)])
-    shadow.color = Color(0.025, 0.035, 0.045, 0.34)
-    shadow.z_index = -2
-    add_child(shadow)
-    var eye_glow: Polygon2D = Polygon2D.new()
+    ground_shadow = Polygon2D.new()
+    ground_shadow.name = "GroundShadow"
+    ground_shadow.polygon = PackedVector2Array([Vector2(-24, 20), Vector2(-16, 15), Vector2(16, 15), Vector2(24, 20), Vector2(16, 24), Vector2(-16, 24)])
+    ground_shadow.color = Color(0.025, 0.035, 0.045, 0.34)
+    ground_shadow.z_index = -2
+    add_child(ground_shadow)
+
+    enemy_aura = Polygon2D.new()
+    enemy_aura.name = "EnemyAura"
+    var aura_points: PackedVector2Array = PackedVector2Array()
+    for aura_index: int in range(28):
+        var aura_angle: float = TAU * float(aura_index) / 28.0
+        aura_points.append(Vector2(cos(aura_angle) * 39.0, sin(aura_angle) * 31.0))
+    enemy_aura.polygon = aura_points
+    var aura_tint: Color = Color(0.3, 0.82, 1.0, 0.12)
+    if visual is Polygon2D:
+        aura_tint = (visual as Polygon2D).color.lightened(0.4)
+        aura_tint.a = 0.16
+    enemy_aura.color = aura_tint
+    enemy_aura.z_index = -1
+    add_child(enemy_aura)
+
+    eye_glow = Polygon2D.new()
     eye_glow.name = "EyeGlow"
     eye_glow.polygon = PackedVector2Array([Vector2(-13, -7), Vector2(-9, -12), Vector2(-3, -11), Vector2(0, -6), Vector2(3, -11), Vector2(9, -12), Vector2(13, -7), Vector2(9, -2), Vector2(3, -2), Vector2(0, -5), Vector2(-3, -2), Vector2(-9, -2)])
     eye_glow.color = Color(0.25, 0.9, 1.0, 0.28)
