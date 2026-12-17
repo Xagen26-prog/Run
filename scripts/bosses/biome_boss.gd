@@ -8,8 +8,13 @@ enum Archetype { SAND, CAVE, ICE, MAGMA, CLOCKWORK, KRAKEN, STORM, VIRUS, COSMIC
 @export var archetype: Archetype = Archetype.SAND
 @export var phase_attack_scale: float = 1.0
 
+const TELEGRAPH_DURATION: float = 0.55
+
 var state_clock: float = 0.0
 var attack_number: int = 0
+var telegraph_timer: float = 0.0
+var attack_pending: bool = false
+var pending_hazard: String = ""
 signal telegraph_changed(attack_name: String)
 signal arena_hazard_requested(kind: String, origin: Vector2)
 
@@ -22,9 +27,19 @@ func _ready() -> void:
 
 func _boss_ai(delta: float) -> void:
     state_clock += delta
-    attack_timer += delta
     phase = 1 if health > max_health * 0.66 else (2 if health > max_health * 0.33 else 3)
     velocity.x = 0.0
+
+    if attack_pending:
+        telegraph_timer -= delta
+        if telegraph_timer <= 0.0:
+            arena_hazard_requested.emit(pending_hazard, global_position)
+            open_weakness(0.9 if phase == 1 else 0.75)
+            attack_pending = false
+            pending_hazard = ""
+        return
+
+    attack_timer += delta
     if attack_timer < attack_interval / phase_attack_scale:
         return
     attack_timer = 0.0
@@ -59,8 +74,9 @@ func _spawn_hazard(kind: String, origin: Vector2) -> void:
 func _telegraph(name: String, hazard: String) -> void:
     telegraph_changed.emit(name)
     attack_telegraphed.emit(name)
-    arena_hazard_requested.emit(hazard, global_position)
-    open_weakness(0.9 if phase == 1 else 0.75)
+    pending_hazard = hazard
+    telegraph_timer = TELEGRAPH_DURATION
+    attack_pending = true
 
 func _sand_attack() -> void:
     var names: Array[String] = ["Подземный рывок", "Песчаная ловушка", "Вихрь", "Песчаный залп"]
