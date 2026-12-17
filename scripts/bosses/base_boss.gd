@@ -191,6 +191,10 @@ func _on_contact_body_entered(body: Node2D) -> void:
             runner.velocity.y = RunnerPlayer.JUMP_VELOCITY * 0.45
     else:
         runner.take_damage(1, global_position)
+        if runner.arena_mode:
+            runner.arena_move_direction = -signf(runner.global_position.x - global_position.x)
+            if is_zero_approx(runner.arena_move_direction):
+                runner.arena_move_direction = -1.0
 
 func _boss_ai(_delta: float) -> void:
     pass
