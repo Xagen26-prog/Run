@@ -27,6 +27,14 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 34
 text = "ЗАБЕГ ОКОНЧЕН"
 
+[node name="Result" type="Label" parent="Panel/Content"]
+layout_mode = 2
+text = "Очки: 0"
+
+[node name="Leaderboard" type="Label" parent="Panel/Content"]
+layout_mode = 2
+text = "Лучшие забеги:"
+
 [node name="Retry" type="Button" parent="Panel/Content"]
 layout_mode = 2
 text = "Повторить уровень"
