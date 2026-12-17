@@ -1,0 +1,137 @@
+extends CharacterBody2D
+class_name RunnerPlayer
+
+signal health_changed(value: int)
+signal died
+
+const RUN_SPEED: float = 330.0
+const JUMP_VELOCITY: float = -650.0
+const DOUBLE_JUMP_VELOCITY: float = -590.0
+const GRAVITY: float = 1500.0
+const DASH_SPEED: float = 760.0
+const DASH_DURATION: float = 0.18
+const SLIDE_DURATION: float = 0.48
+const INVULNERABLE_TIME: float = 1.5
+const SWIPE_THRESHOLD: float = 55.0
+
+@export var max_health: int = 3
+@export var can_double_jump: bool = false
+@export var can_dash: bool = false
+
+@onready var visual: Polygon2D = $Visual
+@onready var hitbox: CollisionShape2D = $CollisionShape2D
+
+var health: int = 3
+var jumps_used: int = 0
+var invulnerable: bool = false
+var dashing: bool = false
+var sliding: bool = false
+var dash_timer: float = 0.0
+var slide_timer: float = 0.0
+var touch_start: Vector2 = Vector2.ZERO
+var touch_active: bool = false
+var combo: int = 0
+
+func _ready() -> void:
+    health = max_health
+    add_to_group("player")
+
+func _physics_process(delta: float) -> void:
+    if not is_on_floor():
+        velocity.y += GRAVITY * delta
+    else:
+        jumps_used = 0
+        combo = 0
+    velocity.x = RUN_SPEED
+    if dashing:
+        dash_timer -= delta
+        velocity.x = DASH_SPEED
+        if dash_timer <= 0.0:
+            dashing = false
+    if sliding:
+        slide_timer -= delta
+        if slide_timer <= 0.0:
+            _end_slide()
+    if Input.is_action_just_pressed("jump"):
+        jump()
+    if Input.is_action_just_pressed("slide"):
+        start_slide()
+    if Input.is_action_just_pressed("dash"):
+        start_dash()
+    move_and_slide()
+    if global_position.y > 1100.0:
+        take_damage(max_health)
+
+func _unhandled_input(event: InputEvent) -> void:
+    if event is InputEventScreenTouch:
+        var touch: InputEventScreenTouch = event
+        if touch.pressed:
+            touch_start = touch.position
+            touch_active = true
+            _try_jump()
+        else:
+            touch_active = false
+    elif event is InputEventScreenDrag and touch_active:
+        var drag: InputEventScreenDrag = event
+        var delta: Vector2 = drag.position - touch_start
+        if delta.y > SWIPE_THRESHOLD:
+            start_slide()
+            touch_active = false
+        elif delta.x > SWIPE_THRESHOLD and not is_on_floor():
+            start_dash()
+            touch_active = false
+
+func _try_jump() -> void:
+    jump()
+
+func jump() -> void:
+    if sliding:
+        _end_slide()
+    if is_on_floor():
+        velocity.y = JUMP_VELOCITY
+        jumps_used = 1
+    elif can_double_jump and jumps_used < 2:
+        velocity.y = DOUBLE_JUMP_VELOCITY
+        jumps_used += 1
+
+func start_dash() -> void:
+    if not can_dash or is_on_floor() or dashing:
+        return
+    dashing = true
+    dash_timer = DASH_DURATION
+
+func start_slide() -> void:
+    if sliding or not is_on_floor():
+        return
+    sliding = true
+    slide_timer = SLIDE_DURATION
+    visual.scale.y = 0.55
+    hitbox.scale.y = 0.55
+    hitbox.position.y = 15.0
+
+func _end_slide() -> void:
+    sliding = false
+    visual.scale.y = 1.0
+    hitbox.scale.y = 1.0
+    hitbox.position.y = 0.0
+
+func take_damage(amount: int) -> void:
+    if invulnerable:
+        return
+    health = maxi(health - amount, 0)
+    health_changed.emit(health)
+    GameManager.damage_player(amount)
+    velocity = Vector2(-220.0, -320.0)
+    invulnerable = true
+    var timer: SceneTreeTimer = get_tree().create_timer(INVULNERABLE_TIME)
+    timer.timeout.connect(_clear_invulnerability)
+    if health <= 0:
+        died.emit()
+
+func _clear_invulnerability() -> void:
+    invulnerable = false
+
+func stomp_bounce() -> void:
+    velocity.y = JUMP_VELOCITY * 0.72
+    combo += 1
+    GameManager.add_score(100 * mini(combo, 8))
