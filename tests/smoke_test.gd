@@ -79,7 +79,7 @@ const SCENE_PATHS: Array[String] = [
 ]
 
 func _initialize() -> void:
-    call_deferred("_run_smoke_tests")
+    _run_smoke_tests()
 
 func _run_smoke_tests() -> void:
     var failed: int = 0
