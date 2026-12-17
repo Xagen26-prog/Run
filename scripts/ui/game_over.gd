@@ -4,6 +4,7 @@ extends Control
 @onready var menu_button: Button = $Panel/Content/Menu
 
 func _ready() -> void:
+    GameManager.record_run()
     retry_button.pressed.connect(_retry)
     menu_button.pressed.connect(_menu)
 
