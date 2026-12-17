@@ -97,6 +97,26 @@ func _add_visual_polish() -> void:
         right_mark.color = accent_color.darkened(0.12)
         visual.add_child(right_mark)
         visual.move_child(outline, 0)
+        var brow: Polygon2D = Polygon2D.new()
+        brow.name = "ForeheadPlate"
+        brow.polygon = PackedVector2Array([Vector2(-16,-17),Vector2(-9,-24),Vector2(9,-24),Vector2(16,-17),Vector2(8,-13),Vector2(-8,-13)])
+        brow.color = accent_color.lightened(0.08)
+        visual.add_child(brow)
+        var left_fin: Polygon2D = Polygon2D.new()
+        left_fin.name = "LeftSilhouetteFin"
+        left_fin.polygon = PackedVector2Array([Vector2(-20,-2),Vector2(-34,-13),Vector2(-29,4),Vector2(-19,10)])
+        left_fin.color = armor_color
+        visual.add_child(left_fin)
+        var right_fin: Polygon2D = Polygon2D.new()
+        right_fin.name = "RightSilhouetteFin"
+        right_fin.polygon = PackedVector2Array([Vector2(20,-2),Vector2(34,-13),Vector2(29,4),Vector2(19,10)])
+        right_fin.color = armor_color
+        visual.add_child(right_fin)
+        var lower_glow: Polygon2D = Polygon2D.new()
+        lower_glow.name = "LowerEnergyMark"
+        lower_glow.polygon = PackedVector2Array([Vector2(-8,18),Vector2(0,12),Vector2(8,18),Vector2(0,22)])
+        lower_glow.color = accent_color.lightened(0.35)
+        visual.add_child(lower_glow)
     var shadow: Polygon2D = Polygon2D.new()
     shadow.name = "GroundShadow"
     shadow.polygon = PackedVector2Array([Vector2(-24, 20), Vector2(-16, 15), Vector2(16, 15), Vector2(24, 20), Vector2(16, 24), Vector2(-16, 24)])
