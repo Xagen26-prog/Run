@@ -1,9 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
-<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#170e42"/><stop offset="1" stop-color="#7449c9"/></linearGradient></defs>
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101a3e"/><stop offset="1" stop-color="#3d2c75"/></linearGradient>
+ <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232b5b"/><stop offset="1" stop-color="#111832"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#48f3e7" stop-opacity=".5"/><stop offset="1" stop-color="#48f3e7" stop-opacity="0"/></radialGradient>
+</defs>
 <rect width="1280" height="720" fill="url(#sky)"/>
-<g fill="#ffffff" opacity=".8"><circle cx="170" cy="130" r="3"/><circle cx="420" cy="85" r="2"/><circle cx="760" cy="145" r="3"/><circle cx="1040" cy="95" r="2"/><circle cx="1180" cy="230" r="2"/></g>
-<g stroke="#48f0ff" stroke-width="3" opacity=".5"><path d="M0 520 H1280 M0 580 H1280 M160 400 V720 M420 400 V720 M680 400 V720 M940 400 V720"/></g>
-<path d="M0 500 Q150 360 310 480 T640 450 T960 480 T1280 430 V720 H0Z" fill="#332071" opacity=".72"/>
-<path d="M0 590 Q190 500 390 590 T780 560 T1160 580 T1480 550 V720 H0Z" fill="#120d2a"/>
-<g fill="#ffffff" opacity=".12"><circle cx="100" cy="650" r="80"/><circle cx="1110" cy="620" r="105"/></g>
+<circle cx="1010" cy="145" r="170" fill="url(#glow)"/>
+<circle cx="1010" cy="145" r="48" fill="#48f3e7" opacity=".72"/>
+<path d="M0 455 Q150 350 310 440 T640 415 T960 435 T1280 390 V720 H0Z" fill="#34417b" opacity=".78"/>
+<path d="M0 520 Q170 410 340 510 T680 475 T1010 500 T1280 455 V720 H0Z" fill="#232b5b" opacity=".9"/>
+<path d="M0 585 Q170 500 360 570 T720 545 T1050 570 T1280 535 V720 H0Z" fill="url(#ground)"/>
+<g stroke="#48f3e7" stroke-width="5" fill="none" opacity=".7"><path d="M80 560 V430 H220 V560 M1050 560 V380 H1190 V560 M0 590 H1280 M0 625 H1280"/><path d="M130 430 V360 H180 V430 M1090 380 V310 H1150 V380"/></g><g fill="#48f3e7" opacity=".55"><circle cx="170" cy="390" r="7"/><circle cx="1120" cy="340" r="7"/></g>
+<path d="M0 645 Q180 610 360 646 T720 630 T1080 650 T1280 625 V720 H0Z" fill="#111832"/>
+<g fill="#48f3e7" opacity=".55"><circle cx="80" cy="540" r="4"/><circle cx="410" cy="510" r="3"/><circle cx="790" cy="570" r="5"/><circle cx="1210" cy="535" r="3"/></g>
 </svg>

@@ -18,6 +18,7 @@ var phase: int = 1
 var vulnerable: bool = false
 var attack_timer: float = 0.0
 var alive: bool = true
+var hit_cooldown: float = 0.0
 
 func _ready() -> void:
     health = max_health
@@ -25,6 +26,7 @@ func _ready() -> void:
     health_changed.emit(health, max_health)
 
 func _physics_process(delta: float) -> void:
+    hit_cooldown = maxf(hit_cooldown - delta, 0.0)
     if not alive:
         return
     if not is_on_floor():
@@ -35,9 +37,10 @@ func _physics_process(delta: float) -> void:
 func _boss_ai(_delta: float) -> void:
     pass
 
-func take_stomp() -> void:
-    if not vulnerable or not alive:
-        return
+func take_stomp() -> bool:
+    if not vulnerable or not alive or hit_cooldown > 0.0:
+        return false
+    hit_cooldown = 0.45
     health = maxi(health - 1, 0)
     health_changed.emit(health, max_health)
     visual.modulate = Color(1.0, 0.82, 0.45, 1.0)
@@ -64,6 +67,7 @@ func take_stomp() -> void:
                 shake_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
                 shake_tween.tween_property(camera, "offset", Vector2.ZERO, 0.35)
         defeated.emit()
+    return true
 
 func open_weakness(duration: float = 1.0) -> void:
     vulnerable = true

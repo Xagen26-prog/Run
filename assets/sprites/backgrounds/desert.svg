@@ -1,9 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
-<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6b85d"/><stop offset="1" stop-color="#ffe6ad"/></linearGradient></defs>
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e99a54"/><stop offset="1" stop-color="#ffe2a1"/></linearGradient>
+ <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b87942"/><stop offset="1" stop-color="#75462c"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#f6d27c" stop-opacity=".5"/><stop offset="1" stop-color="#f6d27c" stop-opacity="0"/></radialGradient>
+</defs>
 <rect width="1280" height="720" fill="url(#sky)"/>
-
-<path d="M0 520 Q260 390 520 520 T1040 510 T1560 530 V720 H0Z" fill="#d79a4d" opacity=".8"/>
-<path d="M0 500 Q150 360 310 480 T640 450 T960 480 T1280 430 V720 H0Z" fill="#b87935" opacity=".72"/>
-<path d="M0 590 Q190 500 390 590 T780 560 T1160 580 T1480 550 V720 H0Z" fill="#7b4a2b"/>
-<g fill="#ffffff" opacity=".12"><circle cx="100" cy="650" r="80"/><circle cx="1110" cy="620" r="105"/></g>
+<circle cx="1010" cy="145" r="170" fill="url(#glow)"/>
+<circle cx="1010" cy="145" r="48" fill="#f6d27c" opacity=".72"/>
+<path d="M0 455 Q150 350 310 440 T640 415 T960 435 T1280 390 V720 H0Z" fill="#d9ad71" opacity=".78"/>
+<path d="M0 520 Q170 410 340 510 T680 475 T1010 500 T1280 455 V720 H0Z" fill="#b87942" opacity=".9"/>
+<path d="M0 585 Q170 500 360 570 T720 545 T1050 570 T1280 535 V720 H0Z" fill="url(#ground)"/>
+<g fill="#75462c" stroke="#422b25" stroke-width="7"><path d="M170 570 L170 420 Q170 390 190 390 Q210 390 210 420 L210 450 L235 450 L235 425 Q235 405 250 405 Q265 405 265 425 L265 495 L210 495 L210 570Z"/><path d="M1000 570 L1000 410 Q1000 380 1022 380 Q1044 380 1044 410 L1044 465 L1070 465 L1070 440 Q1070 420 1088 420 Q1106 420 1106 440 L1106 515 L1044 515 L1044 570Z"/></g>
+<path d="M0 645 Q180 610 360 646 T720 630 T1080 650 T1280 625 V720 H0Z" fill="#75462c"/>
+<g fill="#f6d27c" opacity=".55"><circle cx="80" cy="540" r="4"/><circle cx="410" cy="510" r="3"/><circle cx="790" cy="570" r="5"/><circle cx="1210" cy="535" r="3"/></g>
 </svg>

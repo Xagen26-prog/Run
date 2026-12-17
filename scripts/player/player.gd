@@ -56,6 +56,7 @@ var flash_clock: float = 0.0
 var gravity_direction: float = 1.0
 var slow_motion_active: bool = false
 var slow_motion_timer: float = 0.0
+var animation_clock: float = 0.0
 
 func _ready() -> void:
     if GameManager.has_upgrade("heart"):
@@ -77,6 +78,20 @@ func _ready() -> void:
 func _exit_tree() -> void:
     if slow_motion_active:
         Engine.time_scale = 1.0
+
+func _process(delta: float) -> void:
+    animation_clock += delta
+    if sliding:
+        return
+    if not is_on_floor():
+        visual.position.y = -2.0
+        visual.rotation = lerpf(visual.rotation, -0.07 if velocity.x >= 0.0 else 0.07, minf(delta * 8.0, 1.0))
+        visual.scale = visual.scale.lerp(Vector2(0.62, 0.66), minf(delta * 10.0, 1.0))
+        return
+    var run_wave: float = sin(animation_clock * 15.0)
+    visual.position.y = -absf(run_wave) * 2.4
+    visual.rotation = run_wave * 0.025
+    visual.scale = Vector2(0.62 + run_wave * 0.012, 0.62 - run_wave * 0.012)
 
 func _physics_process(delta: float) -> void:
     if slow_motion_active:
@@ -205,7 +220,10 @@ func _process_contacts(impact_velocity_y: float) -> void:
         elif target is BaseBoss:
             var boss: BaseBoss = target as BaseBoss
             var boss_is_below: bool = global_position.y < boss.global_position.y if gravity_direction > 0.0 else global_position.y > boss.global_position.y
-            if impact_velocity_y * gravity_direction > 0.0 and boss_is_below:
+            if boss.vulnerable:
+                if boss.take_stomp():
+                    stomp_bounce()
+            elif impact_velocity_y * gravity_direction > 0.0 and boss_is_below:
                 boss.take_stomp()
                 stomp_bounce()
             else:
@@ -240,13 +258,14 @@ func start_slide() -> void:
         return
     sliding = true
     slide_timer = SLIDE_DURATION
-    visual.scale.y = 0.55
+    visual.scale.y = 0.36
     hitbox.scale.y = 0.55
     hitbox.position.y = 15.0
 
 func _end_slide() -> void:
     sliding = false
-    visual.scale.y = 1.0
+    visual.scale = Vector2(0.62, 0.62)
+    visual.position = Vector2.ZERO
     hitbox.scale.y = 1.0
     hitbox.position.y = 0.0
 
