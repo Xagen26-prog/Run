@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/dustmoth.gd" id="1"]
+
+[sub_resource type="RectangleShape2D" id="shape"]
+size = Vector2(48, 46)
+
+[node name="DustMoth" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 3
+script = ExtResource("1")
+move_speed = 113.0
+hit_points = 1
+contact_damage = 1
+
+[node name="Visual" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-24,-18, -12,-30, 12,-30, 24,-18, 22,18, -22,18)
+color = Color(0.55,0.55,0.68,1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("shape")
