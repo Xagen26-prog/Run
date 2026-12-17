@@ -178,7 +178,7 @@ func _physics_process(delta: float) -> void:
     elif arena_mode:
         if is_zero_approx(arena_move_direction):
             arena_move_direction = 1.0
-        velocity.x = arena_move_direction * RUN_SPEED * 0.78
+        velocity.x = arena_move_direction * RUN_SPEED
     else:
         var forward: float = -1.0 if invert_controls else 1.0
         velocity.x = RUN_SPEED * run_speed_multiplier * forward + wind_force
@@ -460,7 +460,7 @@ func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
         knockback_direction = -1.0
     knockback_timer = 0.0 if arena_mode else KNOCKBACK_DURATION
     if arena_mode:
-        velocity.x = arena_move_direction * RUN_SPEED * 0.78
+        velocity.x = arena_move_direction * RUN_SPEED
     velocity.y = -320.0 * gravity_direction
     invulnerable = true
     var timer: SceneTreeTimer = get_tree().create_timer(INVULNERABLE_TIME)
