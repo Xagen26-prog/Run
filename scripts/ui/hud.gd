@@ -7,9 +7,17 @@ class_name RunnerHUD
 @onready var pause_button: Button = $Panel/Pause
 @onready var boss_bar: ProgressBar = $Panel/BossBar
 @onready var boss_label: Label = $Panel/BossLabel
+@onready var pause_panel: Control = $PausePanel
+@onready var resume_button: Button = $PausePanel/Panel/Content/Resume
+@onready var menu_button: Button = $PausePanel/Panel/Content/Menu
 
 func _ready() -> void:
     process_mode = Node.PROCESS_MODE_ALWAYS
+    pause_panel.process_mode = Node.PROCESS_MODE_ALWAYS
+    pause_panel.hide()
+    resume_button.pressed.connect(_resume)
+    menu_button.pressed.connect(_return_to_menu)
+    GameManager.pause_changed.connect(_on_pause_changed)
     GameManager.health_changed.connect(_update_health)
     GameManager.score_changed.connect(_update_score)
     GameManager.coins_changed.connect(_update_coins)
@@ -45,3 +53,17 @@ func _update_boss_health(current: int, maximum: int) -> void:
 func _toggle_pause() -> void:
     GameManager.is_paused = not GameManager.is_paused
     get_tree().paused = GameManager.is_paused
+    GameManager.pause_changed.emit(GameManager.is_paused)
+
+func _on_pause_changed(paused: bool) -> void:
+    pause_panel.visible = paused
+
+func _resume() -> void:
+    GameManager.is_paused = false
+    get_tree().paused = false
+    GameManager.pause_changed.emit(false)
+
+func _return_to_menu() -> void:
+    GameManager.is_paused = false
+    get_tree().paused = false
+    get_tree().change_scene_to_file("res://scenes/MainMenu.tscn")
