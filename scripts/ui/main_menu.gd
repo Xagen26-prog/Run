@@ -11,6 +11,7 @@ func _ready() -> void:
     best_score_label.text += "   Достижения: %d" % GameManager.achievements.size()
 
 func _start() -> void:
+    GameManager.start_run()
     GameManager.is_paused = false
     get_tree().paused = false
     var level: int = clampi(GameManager.current_level, 1, 10)
