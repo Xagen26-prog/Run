@@ -6,9 +6,12 @@ signal attack_telegraphed(attack_name: String)
 signal defeated
 
 const GRAVITY: float = 1400.0
+const DEATH_BURST_SCENE: PackedScene = preload("res://scenes/BossDeathBurst.tscn")
 @export var boss_name: String = "Босс"
 @export var max_health: int = 12
 @export var attack_interval: float = 2.0
+
+@onready var visual: Node2D = $Visual
 
 var health: int
 var phase: int = 1
@@ -37,8 +40,14 @@ func take_stomp() -> void:
         if health <= 0:
             alive = false
             AudioManager.play_sfx("boss")
+            var burst: BossDeathBurst = DEATH_BURST_SCENE.instantiate() as BossDeathBurst
+            get_tree().current_scene.add_child(burst)
+            burst.global_position = global_position
+            var death_tween: Tween = create_tween()
+            death_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+            death_tween.tween_property(visual, "scale", Vector2(1.6, 0.15), 0.28)
+            death_tween.tween_callback(queue_free)
             defeated.emit()
-            queue_free()
 
 func open_weakness(duration: float = 1.0) -> void:
     vulnerable = true
