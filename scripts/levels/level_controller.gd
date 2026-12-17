@@ -2,7 +2,6 @@ extends Node2D
 class_name LevelController
 
 const BOSS_TRIGGER_X: float = 19000.0
-const FINISH_X: float = 21800.0
 
 @onready var player: RunnerPlayer = $Player
 @onready var boss: BaseBoss = $Boss
@@ -24,6 +23,8 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
     if not boss_started and player.global_position.x >= BOSS_TRIGGER_X:
         boss_started = true
+        player.arena_mode = true
+        boss.global_position = player.global_position + Vector2(90.0, 0.0)
         boss.visible = true
         boss.collision_layer = 4
         boss.set_physics_process(true)
