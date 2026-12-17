@@ -40,7 +40,7 @@ func _process(delta: float) -> void:
     if not boss_started and player.global_position.x >= BOSS_TRIGGER_X:
         boss_started = true
         player.arena_mode = true
-        boss.global_position = player.global_position + Vector2(35.0, 0.0)
+        boss.global_position = player.global_position + Vector2(82.0, 0.0)
         boss.visible = true
         boss.collision_layer = 4
         boss.set_physics_process(true)
