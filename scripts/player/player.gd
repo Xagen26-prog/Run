@@ -59,6 +59,7 @@ func _physics_process(delta: float) -> void:
     if Input.is_action_just_pressed("dash"):
         start_dash()
     move_and_slide()
+    _process_contacts()
     if global_position.y > 1100.0:
         take_damage(max_health)
 
@@ -68,8 +69,9 @@ func _unhandled_input(event: InputEvent) -> void:
         if touch.pressed:
             touch_start = touch.position
             touch_active = true
-            _try_jump()
         else:
+            if touch_active and touch.position.distance_to(touch_start) < SWIPE_THRESHOLD:
+                _try_jump()
             touch_active = false
     elif event is InputEventScreenDrag and touch_active:
         var drag: InputEventScreenDrag = event
@@ -83,6 +85,26 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _try_jump() -> void:
     jump()
+
+func _process_contacts() -> void:
+    for index: int in range(get_slide_collision_count()):
+        var collision: KinematicCollision2D = get_slide_collision(index)
+        var target: Object = collision.get_collider()
+        if target is BaseEnemy:
+            var enemy: BaseEnemy = target as BaseEnemy
+            if velocity.y > 0.0 and global_position.y < enemy.global_position.y:
+                enemy.receive_stomp()
+                stomp_bounce()
+            else:
+                enemy.player_hit.emit(enemy.contact_damage)
+                take_damage(enemy.contact_damage)
+        elif target is BaseBoss:
+            var boss: BaseBoss = target as BaseBoss
+            if velocity.y > 0.0 and global_position.y < boss.global_position.y:
+                boss.take_stomp()
+                stomp_bounce()
+            else:
+                take_damage(1)
 
 func jump() -> void:
     if sliding:
