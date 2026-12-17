@@ -273,5 +273,7 @@ func _clear_invulnerability() -> void:
 func stomp_bounce() -> void:
     velocity.y = JUMP_VELOCITY * 0.72 * gravity_direction
     combo += 1
+    if combo >= 5:
+        GameManager.unlock_achievement("combo_5")
     var combo_limit: int = 12 if GameManager.has_upgrade("combo") else 8
     GameManager.add_score(100 * mini(combo, combo_limit))
