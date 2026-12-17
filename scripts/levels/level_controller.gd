@@ -120,6 +120,16 @@ func _create_solid_box(node_name: String, center: Vector2, dimensions: Vector2, 
     top_edge.color = _platform_color()
     body.add_child(top_edge)
 
+    var side_highlight: Polygon2D = Polygon2D.new()
+    side_highlight.polygon = PackedVector2Array([
+        Vector2(-dimensions.x * 0.5, -dimensions.y * 0.5 + 9.0),
+        Vector2(-dimensions.x * 0.5 + 7.0, -dimensions.y * 0.5 + 15.0),
+        Vector2(-dimensions.x * 0.5 + 7.0, dimensions.y * 0.5 - 5.0),
+        Vector2(-dimensions.x * 0.5, dimensions.y * 0.5)
+    ])
+    side_highlight.color = fill_color.lightened(0.18)
+    body.add_child(side_highlight)
+
 func _ground_color() -> Color:
     var palette: Array[Color] = [
         Color(0.20, 0.38, 0.25), Color(0.48, 0.31, 0.17),
