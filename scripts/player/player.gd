@@ -60,6 +60,8 @@ func _ready() -> void:
     if GameManager.has_upgrade("heart"):
         max_health += 1
     health = max_health
+    GameManager.health = health
+    GameManager.health_changed.emit(health)
     shield_active = GameManager.has_upgrade("shield")
     can_double_jump = GameManager.has_upgrade("double_jump")
     can_dash = GameManager.has_upgrade("dash") or GameManager.has_upgrade("air_dash") or GameManager.has_upgrade("double_dash")
@@ -242,6 +244,9 @@ func take_damage(amount: int) -> void:
         return
     if shield_active:
         shield_active = false
+        invulnerable = true
+        var shield_timer: SceneTreeTimer = get_tree().create_timer(INVULNERABLE_TIME)
+        shield_timer.timeout.connect(_clear_invulnerability)
         return
     health = maxi(health - amount, 0)
     if OS.has_feature("android"):
