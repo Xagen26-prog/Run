@@ -206,7 +206,7 @@ func _run_smoke_tests() -> void:
             var boss_health: int = int(boss.get("health"))
             boss.set("vulnerable", true)
             var hit_result: Variant = boss.call("take_stomp")
-            if not bool(hit_result) or int(boss.get("health")) != boss_health - 1:
+            if not bool(hit_result) or int(boss.get("health")) != boss_health - 3:
                 push_error("Босс не получает урон: " + scene_path)
                 failed += 1
 
