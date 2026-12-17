@@ -25,6 +25,8 @@ func _ready() -> void:
     health_changed.emit(health, max_health)
 
 func _physics_process(delta: float) -> void:
+    if not alive:
+        return
     if not is_on_floor():
         velocity.y += GRAVITY * delta
     _boss_ai(delta)
