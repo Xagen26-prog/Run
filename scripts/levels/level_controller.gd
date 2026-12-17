@@ -40,7 +40,7 @@ func _continue_after_upgrade() -> void:
     get_tree().paused = false
     upgrade_menu.hide()
     if GameManager.current_level <= 10:
-        get_tree().change_scene_to_file("res://scenes/Level%d.tscn" % GameManager.current_level)
+        LevelLoader.load_level(GameManager.current_level)
     else:
         get_tree().change_scene_to_file("res://scenes/Victory.tscn")
     if GameManager.current_level <= 10:
