@@ -151,5 +151,10 @@ func _return_to_menu() -> void:
 func _apply_saved_ui_scale() -> void:
     var config: ConfigFile = ConfigFile.new()
     config.load("user://run_settings.cfg")
-    var ui_scale: float = float(config.get_value("display", "ui_scale", 1.0))
-    $Panel.scale = Vector2.ONE * clampf(ui_scale, 0.85, 1.35)
+    var ui_scale: float = clampf(float(config.get_value("display", "ui_scale", 1.0)), 0.85, 1.35)
+    health_label.add_theme_font_size_override("font_size", roundi(38.0 * ui_scale))
+    score_label.add_theme_font_size_override("font_size", roundi(34.0 * ui_scale))
+    coins_label.add_theme_font_size_override("font_size", roundi(34.0 * ui_scale))
+    pause_button.add_theme_font_size_override("font_size", roundi(29.0 * ui_scale))
+    boss_label.add_theme_font_size_override("font_size", roundi(25.0 * ui_scale))
+    oxygen_label.add_theme_font_size_override("font_size", roundi(22.0 * ui_scale))
