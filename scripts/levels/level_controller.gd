@@ -148,15 +148,17 @@ func _build_atmosphere() -> void:
             Vector2(width * 0.18, -height * 0.94), Vector2(width * 0.42, -height * 0.48),
             Vector2(width * 0.5, 0.0)
         ])
-        silhouette.color = dark_accent
-        silhouette.color.a = 0.38
+        var silhouette_color: Color = dark_accent
+        silhouette_color.a = 0.38
+        silhouette.color = silhouette_color
         add_child(silhouette)
 
         var lit_edge: Line2D = Line2D.new()
         lit_edge.name = "LandmarkRim"
         lit_edge.width = 3.0
-        lit_edge.default_color = accent
-        lit_edge.default_color.a = 0.36
+        var rim_color: Color = accent
+        rim_color.a = 0.36
+        lit_edge.default_color = rim_color
         lit_edge.points = PackedVector2Array([
             Vector2(-width * 0.2, -height), Vector2(0.0, -height * 0.72),
             Vector2(width * 0.18, -height * 0.94), Vector2(width * 0.42, -height * 0.48)
@@ -185,8 +187,9 @@ func _build_atmosphere() -> void:
             Vector2(0.0, -radius * 1.8), Vector2(radius * 0.7, 0.0),
             Vector2(0.0, radius * 1.8), Vector2(-radius * 0.7, 0.0)
         ])
-        mote.color = Color(0.72, 0.94, 1.0, 0.62) if crystal_biome else accent.lightened(0.25)
-        mote.color.a = 0.48
+        var mote_color: Color = Color(0.72, 0.94, 1.0, 0.62) if crystal_biome else accent.lightened(0.25)
+        mote_color.a = 0.48
+        mote.color = mote_color
         add_child(mote)
         var float_tween: Tween = create_tween()
         float_tween.set_loops()
@@ -240,8 +243,9 @@ func _build_atmosphere() -> void:
         rune_glow.polygon = PackedVector2Array([
             Vector2(0, -96), Vector2(25, -58), Vector2(0, -22), Vector2(-25, -58)
         ])
-        rune_glow.color = accent
-        rune_glow.color.a = 0.12
+        var rune_glow_color: Color = accent
+        rune_glow_color.a = 0.12
+        rune_glow.color = rune_glow_color
         rune_glow.z_index = -1
         shrine.add_child(rune_glow)
 
