@@ -33,7 +33,7 @@ const GRAPPLE_SPEED: float = 620.0
 @export var invert_controls: bool = false
 @export var ice_friction: float = 1.0
 
-@onready var visual: Polygon2D = $Visual
+@onready var visual: Sprite2D = $Visual
 @onready var hitbox: CollisionShape2D = $CollisionShape2D
 @onready var camera: Camera2D = $Camera2D
 
