@@ -37,11 +37,30 @@ func _process(delta: float) -> void:
         if is_on_floor() and hit_stun_timer <= 0.0:
             visual.scale.y = 1.0 + absf(sin(visual_clock * 7.0)) * 0.035
 
+func _enemy_silhouette(enemy_name: String) -> PackedVector2Array:
+    var key: String = enemy_name.to_lower()
+    if key.contains("turret") or key.contains("drone") or key.contains("ufo"):
+        return PackedVector2Array([Vector2(-28,-10),Vector2(-20,-24),Vector2(-7,-28),Vector2(7,-28),Vector2(20,-24),Vector2(28,-10),Vector2(24,12),Vector2(12,18),Vector2(-12,18),Vector2(-24,12)])
+    if key.contains("bat") or key.contains("bee") or key.contains("hawk") or key.contains("owl") or key.contains("ray") or key.contains("moth") or key.contains("wisp") or key.contains("sprite"):
+        return PackedVector2Array([Vector2(-34,-5),Vector2(-24,-18),Vector2(-9,-12),Vector2(0,-25),Vector2(9,-12),Vector2(24,-18),Vector2(34,-5),Vector2(20,7),Vector2(8,15),Vector2(-8,15),Vector2(-20,7)])
+    if key.contains("golem") or key.contains("sentinel") or key.contains("guard") or key.contains("crab"):
+        return PackedVector2Array([Vector2(-27,-22),Vector2(-13,-31),Vector2(13,-31),Vector2(27,-22),Vector2(30,10),Vector2(19,22),Vector2(-19,22),Vector2(-30,10)])
+    if key.contains("eel") or key.contains("shark") or key.contains("fish") or key.contains("jelly"):
+        return PackedVector2Array([Vector2(-34,-5),Vector2(-22,-17),Vector2(4,-20),Vector2(25,-12),Vector2(34,0),Vector2(22,14),Vector2(-3,19),Vector2(-24,12),Vector2(-30,20),Vector2(-29,0)])
+    if key.contains("phantom") or key.contains("wraith") or key.contains("ghost") or key.contains("ash"):
+        return PackedVector2Array([Vector2(-22,-26),Vector2(-9,-34),Vector2(9,-34),Vector2(22,-26),Vector2(19,4),Vector2(28,17),Vector2(12,13),Vector2(0,22),Vector2(-12,13),Vector2(-28,17),Vector2(-19,4)])
+    if key.contains("slime") or key.contains("mimic") or key.contains("orb"):
+        return PackedVector2Array([Vector2(-27,13),Vector2(-25,-4),Vector2(-17,-18),Vector2(-5,-25),Vector2(8,-25),Vector2(21,-16),Vector2(28,0),Vector2(24,15),Vector2(12,21),Vector2(-14,21)])
+    if key.contains("scorpion") or key.contains("bug") or key.contains("crawler") or key.contains("hound") or key.contains("wolf") or key.contains("beetle"):
+        return PackedVector2Array([Vector2(-29,-8),Vector2(-19,-24),Vector2(-5,-20),Vector2(9,-24),Vector2(25,-14),Vector2(29,5),Vector2(18,17),Vector2(-18,17),Vector2(-29,5)])
+    return PackedVector2Array([Vector2(-24,-18),Vector2(-12,-30),Vector2(12,-30),Vector2(24,-18),Vector2(22,18),Vector2(-22,18)])
+
 func _add_visual_polish() -> void:
     if visual == null:
         return
     if visual is Polygon2D:
         var source_shape: Polygon2D = visual as Polygon2D
+        source_shape.polygon = _enemy_silhouette(get_parent().name)
         var outline: Polygon2D = Polygon2D.new()
         outline.name = "SilhouetteOutline"
         outline.polygon = source_shape.polygon
