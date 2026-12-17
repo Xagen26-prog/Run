@@ -20,7 +20,7 @@ script = ExtResource("5")
 [node name="Background" type="ParallaxBackground" parent="."]
 
 [node name="Sky" type="ColorRect" parent="Background"]
-offset = Vector2(-640, -360)
+position = Vector2(-640, -360)
 size = Vector2(1280, 720)
 color = Color(0.42, 0.72, 0.95, 1)
 
