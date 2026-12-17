@@ -213,12 +213,15 @@ func _physics_process(delta: float) -> void:
         take_damage(max_health)
 
 func _input(event: InputEvent) -> void:
+    if GameManager.is_paused:
+        return
     if event is InputEventScreenTouch:
         var touch: InputEventScreenTouch = event
         if touch.pressed:
             touch_start = touch.position
-            touch_active = true
-            request_jump()
+            touch_active = touch.position.y > 112.0
+            if touch_active:
+                request_jump()
         else:
             touch_active = false
     elif event is InputEventScreenDrag and touch_active:
