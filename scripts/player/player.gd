@@ -346,7 +346,10 @@ func _spawn_dash_afterimage() -> void:
     afterimage.scale = visual.global_scale
     afterimage.modulate = Color(0.34, 0.86, 1.0, 0.38)
     afterimage.z_index = visual.z_index - 1
-    add_child(afterimage)
+    var effect_parent: Node = get_parent()
+    if effect_parent == null:
+        effect_parent = self
+    effect_parent.add_child(afterimage)
     afterimage.global_position = visual.global_position
     var fade: Tween = create_tween()
     fade.tween_property(afterimage, "modulate:a", 0.0, 0.2)
