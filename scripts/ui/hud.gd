@@ -10,6 +10,7 @@ class_name RunnerHUD
 @onready var pause_panel: Control = $PausePanel
 @onready var resume_button: Button = $PausePanel/Panel/Content/Resume
 @onready var menu_button: Button = $PausePanel/Panel/Content/Menu
+@onready var settings_button: Button = $PausePanel/Panel/Content/Settings
 @onready var oxygen_label: Label = $Panel/Oxygen
 
 func _ready() -> void:
@@ -17,9 +18,10 @@ func _ready() -> void:
     _apply_saved_ui_scale()
     _apply_hud_visual_style()
     pause_panel.process_mode = Node.PROCESS_MODE_ALWAYS
-    pause_panel.hide()
+    pause_panel.visible = GameManager.is_paused
     resume_button.pressed.connect(_resume)
     menu_button.pressed.connect(_return_to_menu)
+    settings_button.pressed.connect(_open_settings)
     GameManager.pause_changed.connect(_on_pause_changed)
     GameManager.health_changed.connect(_update_health)
     GameManager.score_changed.connect(_update_score)
@@ -72,6 +74,7 @@ func _apply_hud_visual_style() -> void:
 
     _style_button(pause_button, Color(0.08, 0.22, 0.32, 0.96), Color(0.22, 0.78, 0.96, 1.0))
     _style_button(resume_button, Color(0.08, 0.35, 0.38, 1.0), Color(0.32, 0.94, 0.82, 1.0))
+    _style_button(settings_button, Color(0.08, 0.22, 0.36, 1.0), Color(0.34, 0.72, 1.0, 1.0))
     _style_button(menu_button, Color(0.28, 0.13, 0.2, 1.0), Color(0.96, 0.42, 0.38, 1.0))
 
     var bar_background: StyleBoxFlat = StyleBoxFlat.new()
@@ -142,6 +145,13 @@ func _resume() -> void:
     GameManager.is_paused = false
     get_tree().paused = false
     GameManager.pause_changed.emit(false)
+
+func _open_settings() -> void:
+    var current_scene: Node = get_tree().current_scene
+    GameManager.settings_return_scene = current_scene.scene_file_path
+    GameManager.is_paused = false
+    get_tree().paused = false
+    get_tree().change_scene_to_file("res://scenes/Settings.tscn")
 
 func _return_to_menu() -> void:
     GameManager.is_paused = false
