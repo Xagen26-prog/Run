@@ -1,7 +1,7 @@
 extends Node
 class_name SaveManager
 
-const SAVE_FILE: String = "user://run_profile.json"
+const SAVE_FILE: String = "user://save.json"
 
 static func write_data(data: Dictionary) -> bool:
     var file: FileAccess = FileAccess.open(SAVE_FILE, FileAccess.WRITE)
