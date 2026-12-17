@@ -458,7 +458,9 @@ func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
     knockback_direction = signf(global_position.x - source_position.x) if source_position != Vector2.ZERO else -1.0
     if is_zero_approx(knockback_direction):
         knockback_direction = -1.0
-    knockback_timer = KNOCKBACK_DURATION
+    knockback_timer = 0.0 if arena_mode else KNOCKBACK_DURATION
+    if arena_mode:
+        velocity.x = arena_move_direction * RUN_SPEED * 0.78
     velocity.y = -320.0 * gravity_direction
     invulnerable = true
     var timer: SceneTreeTimer = get_tree().create_timer(INVULNERABLE_TIME)
