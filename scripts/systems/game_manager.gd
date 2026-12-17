@@ -1,0 +1,84 @@
+extends Node
+class_name RunGameManager
+
+signal health_changed(value: int)
+signal coins_changed(value: int)
+signal score_changed(value: int)
+signal level_completed(level_number: int)
+signal game_over
+
+const SAVE_PATH: String = "user://save.json"
+const MAX_HEALTH: int = 3
+
+var health: int = MAX_HEALTH
+var coins: int = 0
+var score: int = 0
+var current_level: int = 1
+var unlocked_upgrades: Array[String] = []
+var is_paused: bool = false
+
+func _ready() -> void:
+    load_game()
+    process_mode = Node.PROCESS_MODE_ALWAYS
+
+func reset_run() -> void:
+    health = MAX_HEALTH
+    coins = 0
+    score = 0
+    health_changed.emit(health)
+    coins_changed.emit(coins)
+    score_changed.emit(score)
+
+func add_coin(amount: int = 1) -> void:
+    coins += maxi(amount, 0)
+    coins_changed.emit(coins)
+    save_game()
+
+func add_score(amount: int) -> void:
+    score += maxi(amount, 0)
+    score_changed.emit(score)
+
+func damage_player(amount: int) -> void:
+    health = maxi(health - maxi(amount, 0), 0)
+    health_changed.emit(health)
+    if health == 0:
+        game_over.emit()
+
+func complete_level() -> void:
+    unlocked_upgrades.append("double_jump")
+    current_level = mini(current_level + 1, 10)
+    level_completed.emit(current_level - 1)
+    save_game()
+
+func has_upgrade(upgrade_id: String) -> bool:
+    return unlocked_upgrades.has(upgrade_id)
+
+func save_game() -> void:
+    var data: Dictionary = {
+        "health": health,
+        "coins": coins,
+        "score": score,
+        "current_level": current_level,
+        "unlocked_upgrades": unlocked_upgrades
+    }
+    var file: FileAccess = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+    if file != null:
+        file.store_string(JSON.stringify(data))
+        file.close()
+
+func load_game() -> void:
+    if not FileAccess.file_exists(SAVE_PATH):
+        return
+    var file: FileAccess = FileAccess.open(SAVE_PATH, FileAccess.READ)
+    if file == null:
+        return
+    var parsed: Variant = JSON.parse_string(file.get_as_text())
+    file.close()
+    if parsed is Dictionary:
+        var data: Dictionary = parsed
+        coins = int(data.get("coins", 0))
+        score = int(data.get("score", 0))
+        current_level = clampi(int(data.get("current_level", 1)), 1, 10)
+        var upgrades: Variant = data.get("unlocked_upgrades", [])
+        if upgrades is Array:
+            unlocked_upgrades.assign(upgrades)
