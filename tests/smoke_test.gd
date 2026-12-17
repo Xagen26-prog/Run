@@ -79,6 +79,9 @@ const SCENE_PATHS: Array[String] = [
 ]
 
 func _initialize() -> void:
+    call_deferred("_run_smoke_tests")
+
+func _run_smoke_tests() -> void:
     var failed: int = 0
     for scene_path: String in SCENE_PATHS:
         var packed_scene: PackedScene = load(scene_path) as PackedScene
@@ -88,6 +91,10 @@ func _initialize() -> void:
             continue
         var instance: Node = packed_scene.instantiate()
         if scene_path.begins_with("res://scenes/Level"):
+            var level_number: int = int(scene_path.get_file().trim_prefix("Level").trim_suffix(".tscn"))
+            GameManager.current_level = level_number
+            root.add_child(instance)
+            await process_frame
             if instance.get_node_or_null("Player") == null:
                 push_error("В уровне нет Player: " + scene_path)
                 failed += 1
@@ -97,7 +104,50 @@ func _initialize() -> void:
             if instance.get_node_or_null("HUD") == null:
                 push_error("В уровне нет HUD: " + scene_path)
                 failed += 1
-        instance.free()
+
+            var ground_segments: int = 0
+            var air_platforms: int = 0
+            var stone_blocks: int = 0
+            for child: Node in instance.get_children():
+                if child.name == "GroundSegment":
+                    ground_segments += 1
+                elif child.name == "AirPlatform":
+                    air_platforms += 1
+                elif child.name == "StoneBlock":
+                    stone_blocks += 1
+            if ground_segments < 6 or air_platforms < 11 or stone_blocks < 8:
+                push_error("Не хватает геометрии уровня: " + scene_path)
+                failed += 1
+            if get_nodes_in_group("enemies").size() < 15:
+                push_error("На уровне недостаточно врагов: " + scene_path)
+                failed += 1
+
+            var player: Node2D = instance.get_node("Player") as Node2D
+            var camera: Camera2D = player.get_node("Camera2D") as Camera2D
+            player.global_position.y = 300.0
+            instance.call("_process", 0.016)
+            if not is_equal_approx(camera.global_position.y, 490.0):
+                push_error("Камера следует за прыжком по вертикали: " + scene_path)
+                failed += 1
+
+            player.global_position.x = 19001.0
+            instance.call("_process", 0.016)
+            var boss: Node = instance.get_node("Boss")
+            if not bool(boss.get("visible")):
+                push_error("Босс не появляется в арене: " + scene_path)
+                failed += 1
+            var boss_health: int = int(boss.get("health"))
+            boss.set("vulnerable", true)
+            var hit_result: Variant = boss.call("take_stomp")
+            if not bool(hit_result) or int(boss.get("health")) != boss_health - 1:
+                push_error("Босс не получает урон: " + scene_path)
+                failed += 1
+
+            root.remove_child(instance)
+            instance.free()
+            await process_frame
+        else:
+            instance.free()
     if failed > 0:
         push_error("Проверка сцен завершилась с ошибками: %d" % failed)
         quit(1)
