@@ -18,6 +18,8 @@ var score: int = 0
 var current_level: int = 1
 var unlocked_upgrades: Array[String] = []
 var is_paused: bool = false
+var checkpoint_level: int = 0
+var checkpoint_position: Vector2 = Vector2.ZERO
 
 func _ready() -> void:
     load_game()
@@ -69,6 +71,11 @@ func complete_level() -> void:
     level_completed.emit(current_level - 1)
     save_game()
 
+func set_checkpoint(level_number: int, world_position: Vector2) -> void:
+    checkpoint_level = level_number
+    checkpoint_position = world_position
+    save_game()
+
 func has_upgrade(upgrade_id: String) -> bool:
     return unlocked_upgrades.has(upgrade_id)
 
@@ -78,7 +85,9 @@ func save_game() -> void:
         "coins": coins,
         "score": score,
         "current_level": current_level,
-        "unlocked_upgrades": unlocked_upgrades
+        "unlocked_upgrades": unlocked_upgrades,
+        "checkpoint_level": checkpoint_level,
+        "checkpoint_position": [checkpoint_position.x, checkpoint_position.y]
     }
     var file: FileAccess = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
     if file != null:
@@ -96,6 +105,10 @@ func load_game() -> void:
     if parsed is Dictionary:
         var data: Dictionary = parsed
         coins = int(data.get("coins", 0))
+        checkpoint_level = int(data.get("checkpoint_level", 0))
+        var saved_position: Variant = data.get("checkpoint_position", [0.0, 0.0])
+        if saved_position is Array and saved_position.size() >= 2:
+            checkpoint_position = Vector2(float(saved_position[0]), float(saved_position[1]))
         score = int(data.get("score", 0))
         current_level = clampi(int(data.get("current_level", 1)), 1, 11)
         var upgrades: Variant = data.get("unlocked_upgrades", [])
