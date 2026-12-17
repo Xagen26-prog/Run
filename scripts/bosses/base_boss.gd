@@ -163,6 +163,7 @@ func _physics_process(delta: float) -> void:
         velocity.y += GRAVITY * delta
     _boss_ai(delta)
     move_and_slide()
+    _check_stomp_contacts()
 
 func _build_contact_area() -> void:
     var source_shape: CollisionShape2D = get_node_or_null("CollisionShape2D") as CollisionShape2D
@@ -184,17 +185,34 @@ func _on_contact_body_entered(body: Node2D) -> void:
         return
     var runner: RunnerPlayer = body as RunnerPlayer
     var descending_from_above: bool = runner.gravity_direction > 0.0 and runner.velocity.y > 0.0 and runner.global_position.y < global_position.y - 38.0
-    if descending_from_above:
+    if not descending_from_above:
+        runner.take_damage(1, global_position)
+
+func _check_stomp_contacts() -> void:
+    if not alive:
+        return
+    var source_shape: CollisionShape2D = get_node_or_null("CollisionShape2D") as CollisionShape2D
+    if source_shape == null or source_shape.shape == null:
+        return
+    var boss_size: Vector2 = source_shape.shape.get_rect().size
+    var boss_top: float = global_position.y + source_shape.position.y - boss_size.y * 0.5
+    for player_node: Node in get_tree().get_nodes_in_group("player"):
+        if not player_node is RunnerPlayer:
+            continue
+        var runner: RunnerPlayer = player_node as RunnerPlayer
+        if runner.gravity_direction < 0.0 or runner.velocity.y <= 0.0:
+            continue
+        var player_size: Vector2 = runner.hitbox.shape.get_rect().size
+        var player_bottom: float = runner.global_position.y + runner.hitbox.position.y + player_size.y * 0.5
+        var horizontal_reach: float = boss_size.x * 0.5 + player_size.x * 0.5 - 8.0
+        if absf(runner.global_position.x - global_position.x) > horizontal_reach:
+            continue
+        if player_bottom < boss_top - 22.0 or player_bottom > boss_top + 20.0:
+            continue
         if take_stomp():
             runner.stomp_bounce()
         else:
             runner.velocity.y = RunnerPlayer.JUMP_VELOCITY * 0.45
-    else:
-        runner.take_damage(1, global_position)
-        if runner.arena_mode:
-            runner.arena_move_direction = -signf(runner.global_position.x - global_position.x)
-            if is_zero_approx(runner.arena_move_direction):
-                runner.arena_move_direction = -1.0
 
 func _boss_ai(_delta: float) -> void:
     pass
