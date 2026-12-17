@@ -6,6 +6,10 @@ var progress_fill: ColorRect
 
 func _ready() -> void:
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    var settings: ConfigFile = ConfigFile.new()
+    settings.load("user://run_settings.cfg")
+    var fullscreen: bool = bool(settings.get_value("display", "fullscreen", false))
+    DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
     var background: ColorRect = ColorRect.new()
     background.color = Color(0.008, 0.018, 0.04, 1.0)
     background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
