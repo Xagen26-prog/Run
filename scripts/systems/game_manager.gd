@@ -21,6 +21,20 @@ func _ready() -> void:
     load_game()
     process_mode = Node.PROCESS_MODE_ALWAYS
 
+func _unhandled_input(event: InputEvent) -> void:
+    if event.is_action_pressed("ui_cancel"):
+        is_paused = not is_paused
+        get_tree().paused = is_paused
+        get_viewport().set_input_as_handled()
+
+func _notification(what: int) -> void:
+    if what == NOTIFICATION_APPLICATION_PAUSED:
+        is_paused = true
+        get_tree().paused = true
+    elif what == NOTIFICATION_APPLICATION_RESUMED:
+        is_paused = false
+        get_tree().paused = false
+
 func reset_run() -> void:
     health = MAX_HEALTH
     coins = 0
