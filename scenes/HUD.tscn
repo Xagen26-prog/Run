@@ -22,18 +22,18 @@ text = "♥ 3"
 
 [node name="Score" type="Label" parent="Panel"]
 offset_left = 420.0
-offset_top = 18.0
+offset_top = 22.0
 offset_right = 700.0
-offset_bottom = 55.0
+offset_bottom = 78.0
 theme_override_font_sizes/font_size = 34
 text = "Очки: 0"
 
 [node name="Coins" type="Label" parent="Panel"]
 offset_left = 790.0
-offset_top = 18.0
+offset_top = 22.0
 offset_right = 1050.0
-offset_bottom = 55.0
-theme_override_font_sizes/font_size = 26
+offset_bottom = 78.0
+theme_override_font_sizes/font_size = 34
 text = "Монеты: 0"
 
 [node name="Pause" type="Button" parent="Panel"]
@@ -59,9 +59,9 @@ text = "БОСС"
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -190.0
-offset_top = 112.0
+offset_top = 146.0
 offset_right = 190.0
-offset_bottom = 130.0
+offset_bottom = 168.0
 show_percentage = false
 
 [node name="PausePanel" type="Control" parent="."]
