@@ -1,0 +1,136 @@
+extends BaseEnemy
+class_name BiomeEnemy
+
+enum Pattern { POUNCER, FLYER, CHARGER, TURRET, ARMORED }
+
+@export var pattern: Pattern = Pattern.POUNCER
+@export var cycle_time: float = 1.2
+@export var attack_speed: float = 2.0
+
+var state_clock: float = 0.0
+var state: int = 0
+var home_y: float = 0.0
+signal projectile_requested(origin: Vector2, direction: Vector2)
+
+func _ready() -> void:
+    super._ready()
+    home_y = global_position.y
+
+func _move_ai(delta: float) -> void:
+    state_clock += delta
+    match pattern:
+        Pattern.POUNCER:
+            _pouncer_ai()
+        Pattern.FLYER:
+            _flyer_ai()
+        Pattern.CHARGER:
+            _charger_ai()
+        Pattern.TURRET:
+            _turret_ai()
+        Pattern.ARMORED:
+            _armored_ai(delta)
+
+func _pouncer_ai() -> void:
+    match state:
+        0:
+            velocity.x = direction * move_speed * 0.7
+            if state_clock >= cycle_time:
+                state = 1
+                state_clock = 0.0
+        1:
+            velocity.x = 0.0
+            if state_clock >= 0.45:
+                velocity.y = -attack_speed * 250.0
+                velocity.x = direction * move_speed * 1.7
+                state = 2
+                state_clock = 0.0
+        2:
+            if is_on_floor() and state_clock > 0.15:
+                state = 3
+                state_clock = 0.0
+        3:
+            velocity.x = 0.0
+            if state_clock >= 0.55:
+                state = 0
+                state_clock = 0.0
+
+func _flyer_ai() -> void:
+    match state:
+        0:
+            velocity = Vector2(-move_speed, sin(state_clock * 3.0) * 70.0)
+            if state_clock > cycle_time:
+                state = 1
+                state_clock = 0.0
+        1:
+            velocity = Vector2(-move_speed * attack_speed, 170.0)
+            if state_clock > 0.5:
+                state = 2
+                state_clock = 0.0
+        2:
+            velocity = Vector2(-move_speed * 0.4, -150.0)
+            if state_clock > 0.65:
+                state = 0
+                state_clock = 0.0
+
+func _charger_ai() -> void:
+    match state:
+        0:
+            velocity.x = direction * move_speed * 0.4
+            if state_clock > cycle_time:
+                state = 1
+                state_clock = 0.0
+        1:
+            velocity.x = 0.0
+            if state_clock > 0.5:
+                state = 2
+                state_clock = 0.0
+        2:
+            velocity.x = direction * move_speed * attack_speed
+            if state_clock > 0.75:
+                state = 3
+                state_clock = 0.0
+        3:
+            velocity.x = move_toward(velocity.x, 0.0, move_speed * 6.0 * get_physics_process_delta_time())
+            if state_clock > 0.6:
+                state = 0
+                state_clock = 0.0
+
+func _turret_ai() -> void:
+    velocity.x = 0.0
+    match state:
+        0:
+            if state_clock > cycle_time:
+                state = 1
+                state_clock = 0.0
+        1:
+            if state_clock > 0.5:
+                projectile_requested.emit(global_position, Vector2.LEFT.rotated(-0.2))
+                state = 2
+                state_clock = 0.0
+        2:
+            if state_clock > 1.5:
+                state = 0
+                state_clock = 0.0
+
+func _armored_ai(delta: float) -> void:
+    match state:
+        0:
+            velocity.x = 0.0
+            if state_clock > cycle_time:
+                state = 1
+                state_clock = 0.0
+        1:
+            velocity.x = -direction * move_speed
+            if state_clock > 0.7:
+                state = 2
+                state_clock = 0.0
+        2:
+            velocity.x = direction * move_speed * attack_speed
+            if state_clock > 0.8:
+                state = 0
+                state_clock = 0.0
+
+func receive_stomp() -> void:
+    if pattern == Pattern.ARMORED and state == 0:
+        return
+    defeat()
