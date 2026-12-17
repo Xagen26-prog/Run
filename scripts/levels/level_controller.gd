@@ -709,29 +709,29 @@ func _spawn_additional_enemies() -> void:
         encounter_x = [1350.0, 4650.0, 8200.0, 13000.0, 17450.0]
     var count: int = mini(level_enemies.size(), encounter_x.size())
     var occupied_positions: Array[Vector2] = []
+    var previous_spawn_x: float = 650.0
     for i: int in range(count):
         var enemy: Node2D = level_enemies[i]
-        # Сохраняем высоту, заданную сценой: летающие враги остаются в воздухе,
-        # наземные не переносятся на платформы.
+        # Высота берётся из сцены биома: наземные и воздушные типы
+        # сохраняют свою исходную полосу движения.
         var spawn_y: float = clampf(enemy.position.y, 360.0, FLOOR_Y - 34.0)
-        var x: float = encounter_x[i]
-        # Ищем свободную точку по ходу уровня. Учитываем геометрию, ловушки,
-        # пружины, пропасти и уже размещённые группы врагов.
-        var attempts: int = 0
-        while attempts < 14 and not _is_enemy_spawn_lane_clear(x, spawn_y, occupied_positions):
-            x += 210.0
-            attempts += 1
-        x = clampf(x, 650.0, BOSS_TRIGGER_X - 520.0)
-        if not _is_enemy_spawn_lane_clear(x, spawn_y, occupied_positions):
-            # Если впереди нет подходящей точки, ищем безопасную позицию назад,
-            # не перенося противника в арену босса.
-            attempts = 0
-            x = encounter_x[i]
-            while attempts < 14 and x > 900.0 and not _is_enemy_spawn_lane_clear(x, spawn_y, occupied_positions):
-                x -= 210.0
-                attempts += 1
+        var desired_x: float = encounter_x[i]
+        # Ищем ближайшее безопасное место только вперёд по маршруту.
+        # Так сохраняется порядок волн и не возникает наложения врагов.
+        var x: float = maxf(desired_x, previous_spawn_x + 500.0)
+        var found_lane: bool = false
+        while x <= BOSS_TRIGGER_X - 520.0:
+            if _is_enemy_spawn_lane_clear(x, spawn_y, occupied_positions):
+                found_lane = true
+                break
+            x += 180.0
+        if not found_lane:
+            # Не телепортируем врага в ловушку или арену босса:
+            # оставляем его на исходной точке, заданной сценой биома.
+            x = enemy.position.x
         enemy.global_position = Vector2(x, spawn_y)
         occupied_positions.append(Vector2(x, spawn_y))
+        previous_spawn_x = x
 
 func _is_enemy_spawn_lane_clear(x: float, spawn_y: float, occupied_positions: Array[Vector2]) -> bool:
     var level_index: int = clampi(GameManager.current_level, 1, 10)
