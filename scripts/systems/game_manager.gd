@@ -3,6 +3,7 @@ class_name RunGameManager
 
 signal health_changed(value: int)
 signal coins_changed(value: int)
+signal extra_life_awarded
 signal score_changed(value: int)
 signal level_completed(level_number: int)
 signal game_over
@@ -65,8 +66,12 @@ func reset_run() -> void:
     score_changed.emit(score)
 
 func add_coin(amount: int = 1) -> void:
+    var previous_life_milestone: int = int(coins / 10)
     coins += maxi(amount, 0)
     coins_changed.emit(coins)
+    var new_life_milestone: int = int(coins / 10)
+    for milestone: int in range(previous_life_milestone, new_life_milestone):
+        extra_life_awarded.emit()
     if coins >= 1:
         unlock_achievement("first_coin")
     if coins >= 100:
