@@ -88,6 +88,14 @@ func _apply_hud_visual_style() -> void:
     bar_fill.set_corner_radius_all(5)
     boss_bar.add_theme_stylebox_override("fill", bar_fill)
 
+    var pause_backdrop: ColorRect = ColorRect.new()
+    pause_backdrop.name = "PauseBackdrop"
+    pause_backdrop.color = Color(0.005, 0.012, 0.03, 0.72)
+    pause_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    pause_backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+    pause_panel.add_child(pause_backdrop)
+    pause_panel.move_child(pause_backdrop, 0)
+
     var pause_box: StyleBoxFlat = StyleBoxFlat.new()
     pause_box.bg_color = Color(0.025, 0.055, 0.09, 0.98)
     pause_box.border_color = Color(0.22, 0.78, 0.96, 1.0)
@@ -168,3 +176,7 @@ func _apply_saved_ui_scale() -> void:
     pause_button.add_theme_font_size_override("font_size", roundi(29.0 * ui_scale))
     boss_label.add_theme_font_size_override("font_size", roundi(25.0 * ui_scale))
     oxygen_label.add_theme_font_size_override("font_size", roundi(22.0 * ui_scale))
+    $PausePanel/Panel/Content/Title.add_theme_font_size_override("font_size", roundi(36.0 * ui_scale))
+    resume_button.add_theme_font_size_override("font_size", roundi(25.0 * ui_scale))
+    settings_button.add_theme_font_size_override("font_size", roundi(25.0 * ui_scale))
+    menu_button.add_theme_font_size_override("font_size", roundi(25.0 * ui_scale))
