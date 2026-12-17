@@ -57,6 +57,8 @@ var gravity_direction: float = 1.0
 var slow_motion_active: bool = false
 var slow_motion_timer: float = 0.0
 var animation_clock: float = 0.0
+var arena_move_timer: float = 0.0
+var arena_move_direction: float = 0.0
 
 func _ready() -> void:
     if GameManager.has_upgrade("heart"):
@@ -111,7 +113,14 @@ func _physics_process(delta: float) -> void:
         knockback_timer = maxf(knockback_timer - delta, 0.0)
         velocity.x = knockback_direction * KNOCKBACK_SPEED
     elif arena_mode:
-        velocity.x = 0.0
+        arena_move_timer = maxf(arena_move_timer - delta, 0.0)
+        var arena_axis: float = Input.get_axis("ui_left", "ui_right")
+        if not is_zero_approx(arena_axis):
+            velocity.x = arena_axis * RUN_SPEED * 0.75
+        elif arena_move_timer > 0.0:
+            velocity.x = arena_move_direction * RUN_SPEED * 0.75
+        else:
+            velocity.x = 0.0
     else:
         var forward: float = -1.0 if invert_controls else 1.0
         velocity.x = RUN_SPEED * run_speed_multiplier * forward + wind_force
@@ -163,7 +172,11 @@ func _unhandled_input(event: InputEvent) -> void:
     elif event is InputEventScreenDrag and touch_active:
         var drag: InputEventScreenDrag = event
         var drag_delta: Vector2 = drag.position - touch_start
-        if drag_delta.y > SWIPE_THRESHOLD:
+        if arena_mode and absf(drag_delta.x) > SWIPE_THRESHOLD and absf(drag_delta.x) > absf(drag_delta.y):
+            arena_move_direction = signf(drag_delta.x)
+            arena_move_timer = 0.32
+            touch_active = false
+        elif drag_delta.y > SWIPE_THRESHOLD:
             start_slide()
             touch_active = false
         elif drag_delta.x > SWIPE_THRESHOLD and not is_on_floor():
