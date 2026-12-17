@@ -80,7 +80,7 @@ func _build_level_geometry() -> void:
         var y: float = 505.0 if i % 3 == 0 else 525.0
         _create_solid_box("AirPlatform", Vector2(x, y), Vector2(190.0, 24.0), _platform_color())
 
-    var block_x: Array[float] = [2850.0, 5350.0, 7900.0, 9350.0, 12150.0, 14900.0, 16400.0, 18100.0]
+    var block_x: Array[float] = [2850.0, 3850.0, 5350.0, 7900.0, 9350.0, 10850.0, 12150.0, 13200.0, 14900.0, 16400.0, 17700.0, 18600.0]
     for i: int in range(block_x.size()):
         var x: float = block_x[i] + shift * (1.0 if i % 2 == 0 else -1.0)
         var block_height: float = 72.0 if i % 2 == 0 else 104.0
