@@ -67,6 +67,8 @@ func complete_level() -> void:
     if not unlocked_upgrades.has(reward):
         unlocked_upgrades.append(reward)
     current_level = mini(current_level + 1, 11)
+    checkpoint_level = 0
+    checkpoint_position = Vector2.ZERO
     level_completed.emit(current_level - 1)
     save_game()
 
