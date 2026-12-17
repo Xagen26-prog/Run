@@ -117,9 +117,9 @@ func _turret_ai() -> void:
 
 func _spawn_projectile(origin: Vector2, shot_direction: Vector2) -> void:
     var projectile: EnemyProjectile = PROJECTILE_SCENE.instantiate() as EnemyProjectile
+    get_tree().current_scene.add_child(projectile)
     projectile.global_position = origin
     projectile.direction = shot_direction.normalized()
-    get_tree().current_scene.add_child(projectile)
 
 func _armored_ai(delta: float) -> void:
     match state:
