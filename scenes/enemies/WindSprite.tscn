@@ -22,3 +22,15 @@ color = Color(0.5,0.8,0.95,1)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("shape")
+
+[node name="Aura" type="Polygon2D" parent="Visual"]
+polygon = PackedVector2Array(-19, -20, -8, -35, 7, -35, 21, -20, 16, 13, 0, 25, -17, 13)
+color = Color(0.75, 0.95, 1, 0.25)
+
+[node name="Face" type="Polygon2D" parent="Visual"]
+polygon = PackedVector2Array(-12, -8, -6, -14, -1, -8, -2, -2, -9, -2, 4, -8, 10, -14, 15, -8, 14, -2, 7, -2)
+color = Color(0.96, 1, 1, 1)
+
+[node name="Core" type="Polygon2D" parent="Visual"]
+polygon = PackedVector2Array(-5, 5, 0, 12, 5, 5, 0, -1)
+color = Color(0.15, 0.48, 0.8, 1)
