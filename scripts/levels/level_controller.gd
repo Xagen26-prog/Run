@@ -64,9 +64,9 @@ func _build_level_geometry() -> void:
     var gaps: Array[Vector2] = [
         Vector2(3300.0 + shift, 3470.0 + shift),
         Vector2(6750.0 - shift, 6940.0 - shift),
-        Vector2(10150.0 + shift, 10400.0 + shift),
-        Vector2(13700.0 - shift, 13940.0 - shift),
-        Vector2(17100.0 + shift, 17370.0 + shift)
+        Vector2(10150.0 + shift, 10340.0 + shift),
+        Vector2(13700.0 - shift, 13890.0 - shift),
+        Vector2(17100.0 + shift, 17300.0 + shift)
     ]
 
     var cursor: float = 0.0
@@ -89,6 +89,45 @@ func _build_level_geometry() -> void:
         var block_height: float = 72.0 if i % 2 == 0 else 104.0
         _create_solid_box("StoneBlock", Vector2(x, FLOOR_Y - 50.0 - block_height * 0.5), Vector2(58.0, block_height), _block_color())
 
+    for spring_x: float in [3150.0, 6600.0, 10000.0, 13550.0, 16950.0]:
+        _create_spring_pad(spring_x + shift * 0.5)
+
+
+func _create_spring_pad(x: float) -> void:
+    var spring: Area2D = Area2D.new()
+    spring.name = "SpringPad_%d" % int(x)
+    spring.position = Vector2(x, FLOOR_Y - 13.0)
+    spring.collision_layer = 0
+    spring.collision_mask = 2
+    spring.monitoring = true
+    var shape_node: CollisionShape2D = CollisionShape2D.new()
+    var shape: RectangleShape2D = RectangleShape2D.new()
+    shape.size = Vector2(82.0, 28.0)
+    shape_node.shape = shape
+    spring.add_child(shape_node)
+    var pad: Polygon2D = Polygon2D.new()
+    pad.polygon = PackedVector2Array([Vector2(-41, 12), Vector2(-34, -9), Vector2(34, -9), Vector2(41, 12)])
+    pad.color = Color(0.18, 0.82, 0.95, 1.0)
+    spring.add_child(pad)
+    var core: Polygon2D = Polygon2D.new()
+    core.polygon = PackedVector2Array([Vector2(-22, 3), Vector2(-15, -4), Vector2(15, -4), Vector2(22, 3), Vector2(15, 8), Vector2(-15, 8)])
+    core.color = Color(0.88, 0.98, 1.0, 1.0)
+    spring.add_child(core)
+    add_child(spring)
+    spring.body_entered.connect(_on_spring_body_entered.bind(spring))
+
+func _on_spring_body_entered(body: Node2D, spring: Area2D) -> void:
+    if body is RunnerPlayer and not bool(spring.get_meta("used", false)):
+        spring.set_meta("used", true)
+        var runner: RunnerPlayer = body as RunnerPlayer
+        runner.velocity.y = RunnerPlayer.JUMP_VELOCITY * 1.65
+        runner.jumps_used = 1
+        AudioManager.play_sfx("jump")
+        var tween: Tween = create_tween()
+        tween.tween_property(spring, "scale:y", 0.55, 0.08)
+        tween.tween_property(spring, "scale:y", 1.0, 0.18)
+        get_tree().create_timer(1.0).timeout.connect(func(): spring.set_meta("used", false))
+
 func _create_solid_box(node_name: String, center: Vector2, dimensions: Vector2, fill_color: Color) -> void:
     var body: StaticBody2D = StaticBody2D.new()
     body.name = "%s_%d" % [node_name, get_child_count()]
@@ -101,6 +140,9 @@ func _create_solid_box(node_name: String, center: Vector2, dimensions: Vector2, 
     var rectangle: RectangleShape2D = RectangleShape2D.new()
     rectangle.size = dimensions
     shape_node.shape = rectangle
+    if node_name == "StoneBlock":
+        shape_node.one_way_collision = true
+        shape_node.one_way_collision_margin = 10.0
     body.add_child(shape_node)
 
     var visual: Polygon2D = Polygon2D.new()
