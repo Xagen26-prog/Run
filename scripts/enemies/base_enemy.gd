@@ -60,7 +60,7 @@ func _add_visual_polish() -> void:
         return
     if visual is Polygon2D:
         var source_shape: Polygon2D = visual as Polygon2D
-        source_shape.polygon = _enemy_silhouette(get_parent().name)
+        source_shape.polygon = _enemy_silhouette(name)
         var outline: Polygon2D = Polygon2D.new()
         outline.name = "SilhouetteOutline"
         outline.polygon = source_shape.polygon
