@@ -1,0 +1,86 @@
+extends BaseBoss
+class_name BiomeBoss
+
+enum Archetype { SAND, CAVE, ICE, MAGMA, CLOCKWORK, KRAKEN, STORM, VIRUS, COSMIC }
+@export var archetype: Archetype = Archetype.SAND
+@export var phase_attack_scale: float = 1.0
+
+var state_clock: float = 0.0
+var attack_number: int = 0
+signal telegraph_changed(attack_name: String)
+signal arena_hazard_requested(kind: String, origin: Vector2)
+
+func _ready() -> void:
+    max_health = 18
+    attack_interval = 1.65
+    super._ready()
+
+func _boss_ai(delta: float) -> void:
+    state_clock += delta
+    attack_timer += delta
+    phase = 1 if health > max_health * 0.66 else (2 if health > max_health * 0.33 else 3)
+    velocity.x = 0.0
+    if attack_timer < attack_interval / phase_attack_scale:
+        return
+    attack_timer = 0.0
+    attack_number = (attack_number + 1) % (phase + 2)
+    match archetype:
+        Archetype.SAND:
+            _sand_attack()
+        Archetype.CAVE:
+            _cave_attack()
+        Archetype.ICE:
+            _ice_attack()
+        Archetype.MAGMA:
+            _magma_attack()
+        Archetype.CLOCKWORK:
+            _clockwork_attack()
+        Archetype.KRAKEN:
+            _kraken_attack()
+        Archetype.STORM:
+            _storm_attack()
+        Archetype.VIRUS:
+            _virus_attack()
+        Archetype.COSMIC:
+            _cosmic_attack()
+
+func _telegraph(name: String, hazard: String) -> void:
+    telegraph_changed.emit(name)
+    arena_hazard_requested.emit(hazard, global_position)
+    open_weakness(0.9 if phase == 1 else 0.75)
+
+func _sand_attack() -> void:
+    var names: Array[String] = ["Подземный рывок", "Песчаная ловушка", "Вихрь", "Песчаный залп"]
+    _telegraph(names[attack_number], "sand_burst")
+
+func _cave_attack() -> void:
+    var names: Array[String] = ["Каменный залп", "Обвал", "Удар кулаком", "Кристаллический импульс"]
+    _telegraph(names[attack_number], "falling_rock")
+
+func _ice_attack() -> void:
+    var names: Array[String] = ["Ледяная волна", "Метель", "Ледяные клоны", "Заморозка платформ"]
+    _telegraph(names[attack_number], "ice_shard")
+
+func _magma_attack() -> void:
+    var names: Array[String] = ["Лавовая волна", "Огненный шар", "Подъём лавы", "Магмовый взрыв"]
+    _telegraph(names[attack_number], "lava_burst")
+
+func _clockwork_attack() -> void:
+    var names: Array[String] = ["Вращение лезвий", "Рывок рыцаря", "Механический залп", "Перестройка арены"]
+    _telegraph(names[attack_number], "gear_blade")
+
+func _kraken_attack() -> void:
+    var names: Array[String] = ["Удар щупальцем", "Чернильное облако", "Водоворот", "Морской залп"]
+    _telegraph(names[attack_number], "tentacle")
+
+func _storm_attack() -> void:
+    var names: Array[String] = ["Пикирование", "Молния", "Воздушный вихрь", "Штормовой порыв"]
+    _telegraph(names[attack_number], "lightning")
+
+func _virus_attack() -> void:
+    var names: Array[String] = ["Глитч-рывок", "Вирусный залп", "Инверсия", "Телепорт"]
+    _telegraph(names[attack_number], "glitch_pulse")
+
+func _cosmic_attack() -> void:
+    var names: Array[String] = ["Гравитационный колодец", "Метеоритный дождь", "Чёрная дыра", "Космический импульс"]
+    _telegraph(names[attack_number], "meteor")
