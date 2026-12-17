@@ -132,10 +132,10 @@ func save_game() -> void:
         "achievements": achievements,
         "leaderboard": leaderboard
     }
-    SaveManager.write_data(data)
+    SaveData.write_data(data)
 
 func load_game() -> void:
-    var data: Dictionary = SaveManager.read_data()
+    var data: Dictionary = SaveData.read_data()
     if data.is_empty():
         return
     health = clampi(int(data.get("health", MAX_HEALTH)), 0, MAX_HEALTH + 1)
