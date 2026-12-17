@@ -146,6 +146,24 @@ func _run_smoke_tests() -> void:
                 push_error("Неверное количество врагов для темпа уровня: " + scene_path)
                 failed += 1
 
+            # Проверяем, что волны не слиплись и не поставлены в опасные полосы.
+            var placed_enemies: Array[Node2D] = []
+            for child: Node in instance.get_children():
+                if child.is_in_group("enemies") and child is Node2D:
+                    placed_enemies.append(child as Node2D)
+            placed_enemies.sort_custom(func(a: Node2D, b: Node2D) -> bool:
+                return a.global_position.x < b.global_position.x
+            )
+            var occupied: Array[Vector2] = []
+            for enemy: Node2D in placed_enemies:
+                if enemy.global_position.x >= 19000.0:
+                    push_error("Враг размещён внутри арены босса: " + scene_path)
+                    failed += 1
+                if not bool(instance.call("_is_enemy_spawn_lane_clear", enemy.global_position.x, enemy.global_position.y, occupied)):
+                    push_error("Враг пересекается с опасной геометрией или другой волной: " + scene_path)
+                    failed += 1
+                occupied.append(enemy.global_position)
+
             var player: Node2D = instance.get_node("Player") as Node2D
             var camera: Camera2D = player.get_node("Camera2D") as Camera2D
             player.global_position.y = 300.0
