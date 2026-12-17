@@ -110,6 +110,14 @@ func _run_smoke_tests() -> void:
             if instance.get_node_or_null("HUD") == null:
                 push_error("В уровне нет HUD: " + scene_path)
                 failed += 1
+            if instance.get_node_or_null("MidwayCheckpoint") == null:
+                push_error("В уровне нет контрольной точки: " + scene_path)
+                failed += 1
+            else:
+                var checkpoint: Node2D = instance.get_node("MidwayCheckpoint") as Node2D
+                if checkpoint.global_position.x < 11000.0 or checkpoint.global_position.x > 11800.0:
+                    push_error("Контрольная точка находится вне безопасного участка: " + scene_path)
+                    failed += 1
 
             var ground_segments: int = 0
             var air_platforms: int = 0
