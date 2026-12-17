@@ -710,7 +710,10 @@ func _spawn_additional_enemies() -> void:
     var count: int = mini(level_enemies.size(), encounter_x.size())
     for i: int in range(count):
         var enemy: Node2D = level_enemies[i]
-        var spawn_y: float = 485.0 if enemy.position.y < 555.0 else 610.0
+        # Сохраняем исходную высоту конкретного врага: наземные, прыгающие
+        # и летающие типы уже настроены в сцене биома на своих высотах.
+        # Прежний порог 555 px ошибочно поднимал часть наземных врагов в воздух.
+        var spawn_y: float = clampf(enemy.position.y, 360.0, FLOOR_Y - 34.0)
         var x: float = encounter_x[i]
         # Не ставим наземного врага на саму ловушку/пружину или внутрь разрыва.
         if x > 3300.0 and x < 3470.0:
