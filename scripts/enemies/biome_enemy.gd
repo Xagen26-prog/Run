@@ -19,6 +19,9 @@ func _ready() -> void:
     home_y = global_position.y
     projectile_requested.connect(_spawn_projectile)
 
+func _uses_ground_patrol() -> bool:
+    return pattern != Pattern.FLYER and pattern != Pattern.TURRET
+
 func _move_ai(delta: float) -> void:
     state_clock += delta
     match pattern:
