@@ -246,6 +246,17 @@ func _create_spike_trap(x: float) -> void:
     spikes.polygon = PackedVector2Array([Vector2(-38,22),Vector2(-29,-18),Vector2(-19,22),Vector2(-10,-22),Vector2(0,22),Vector2(10,-22),Vector2(19,22),Vector2(29,-18),Vector2(38,22)])
     spikes.color = Color(0.82, 0.22, 0.18, 1.0)
     trap.add_child(spikes)
+    var spike_edge: Polygon2D = Polygon2D.new()
+    spike_edge.name = "SpikeMetalEdge"
+    spike_edge.polygon = PackedVector2Array([Vector2(-38,22),Vector2(-29,-18),Vector2(-19,22),Vector2(-10,-22),Vector2(0,22),Vector2(10,-22),Vector2(19,22),Vector2(29,-18),Vector2(38,22),Vector2(38,27),Vector2(-38,27)])
+    spike_edge.color = Color(0.22, 0.28, 0.36, 1.0)
+    trap.add_child(spike_edge)
+    trap.move_child(spike_edge, 0)
+    var trap_base: Polygon2D = Polygon2D.new()
+    trap_base.name = "TrapBase"
+    trap_base.polygon = PackedVector2Array([Vector2(-43,22),Vector2(43,22),Vector2(39,31),Vector2(-39,31)])
+    trap_base.color = Color(0.12, 0.16, 0.22, 1.0)
+    trap.add_child(trap_base)
 
     var warning: Polygon2D = Polygon2D.new()
     warning.polygon = PackedVector2Array([Vector2(-38,-27),Vector2(38,-27),Vector2(38,-23),Vector2(-38,-23)])
@@ -329,6 +340,17 @@ func _create_spring_pad(x: float) -> void:
     core.polygon = PackedVector2Array([Vector2(-22, 3), Vector2(-15, -4), Vector2(15, -4), Vector2(22, 3), Vector2(15, 8), Vector2(-15, 8)])
     core.color = Color(0.88, 0.98, 1.0, 1.0)
     spring.add_child(core)
+    var spring_coil: Line2D = Line2D.new()
+    spring_coil.name = "SpringCoil"
+    spring_coil.width = 3.0
+    spring_coil.default_color = Color(0.08, 0.3, 0.48, 0.95)
+    spring_coil.points = PackedVector2Array([Vector2(-19, 9),Vector2(-13, 1),Vector2(-7, 9),Vector2(0, 1),Vector2(7, 9),Vector2(13, 1),Vector2(19, 9)])
+    spring.add_child(spring_coil)
+    var spring_light: Polygon2D = Polygon2D.new()
+    spring_light.name = "SpringLight"
+    spring_light.polygon = PackedVector2Array([Vector2(-30,-12),Vector2(-25,-20),Vector2(25,-20),Vector2(30,-12)])
+    spring_light.color = Color(0.75, 0.98, 1.0, 0.5)
+    spring.add_child(spring_light)
     add_child(spring)
     spring.body_entered.connect(_on_spring_body_entered.bind(spring))
 
@@ -410,6 +432,33 @@ func _create_solid_box(node_name: String, center: Vector2, dimensions: Vector2, 
     ])
     rim.color = _platform_color().lightened(0.12)
     body.add_child(rim)
+
+    if dimensions.x <= 260.0:
+        var facet_count: int = 3 if dimensions.x > 100.0 else 2
+        for facet_index: int in range(facet_count):
+            var facet_x: float = -dimensions.x * 0.5 + dimensions.x * (float(facet_index) + 0.5) / float(facet_count)
+            var facet: Polygon2D = Polygon2D.new()
+            facet.name = "StoneFacet_%d" % facet_index
+            facet.polygon = PackedVector2Array([
+                Vector2(facet_x - dimensions.x * 0.11, -dimensions.y * 0.5 + 18.0),
+                Vector2(facet_x + dimensions.x * 0.13, -dimensions.y * 0.5 + 15.0),
+                Vector2(facet_x + dimensions.x * 0.19, dimensions.y * 0.5 - 17.0),
+                Vector2(facet_x - dimensions.x * 0.05, dimensions.y * 0.5 - 20.0)
+            ])
+            facet.color = fill_color.lightened(0.13)
+            facet.color.a = 0.48
+            body.add_child(facet)
+        for rivet_x: float in [-dimensions.x * 0.5 + 13.0, dimensions.x * 0.5 - 13.0]:
+            var rivet: Polygon2D = Polygon2D.new()
+            rivet.name = "EdgeRivet"
+            rivet.polygon = PackedVector2Array([
+                Vector2(rivet_x, -dimensions.y * 0.5 + 17.0),
+                Vector2(rivet_x + 3.5, -dimensions.y * 0.5 + 20.5),
+                Vector2(rivet_x, -dimensions.y * 0.5 + 24.0),
+                Vector2(rivet_x - 3.5, -dimensions.y * 0.5 + 20.5)
+            ])
+            rivet.color = _platform_color().lightened(0.32)
+            body.add_child(rivet)
 
     if dimensions.x > 260.0:
         var seam_step: float = 190.0
