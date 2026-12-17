@@ -14,7 +14,7 @@
 [ext_resource type="PackedScene" path="res://scenes/Checkpoint.tscn" id="12"]
 
 [sub_resource type="RectangleShape2D" id="ground_shape"]
-size = Vector2(4200, 100)
+size = Vector2(22000, 100)
 
 [node name="Level1" type="Node2D"]
 script = ExtResource("5")
@@ -27,11 +27,11 @@ size = Vector2(1280, 720)
 color = Color(0.42, 0.72, 0.95, 1)
 
 [node name="Ground" type="StaticBody2D" parent="."]
-position = Vector2(2100, 670)
+position = Vector2(11000, 670)
 collision_layer = 1
 
 [node name="Visual" type="Polygon2D" parent="Ground"]
-polygon = PackedVector2Array(-2100, -50, 2100, -50, 2100, 50, -2100, 50)
+polygon = PackedVector2Array(-11000, -50, 11000, -50, 11000, 50, -11000, 50)
 color = Color(0.25, 0.58, 0.24, 1)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Ground"]
@@ -41,16 +41,16 @@ shape = SubResource("ground_shape")
 position = Vector2(180, 570)
 
 [node name="SlimeA" parent="." instance=ExtResource("2")]
-position = Vector2(680, 610)
+position = Vector2(2400, 610)
 
 [node name="SlimeB" parent="." instance=ExtResource("2")]
-position = Vector2(1150, 610)
+position = Vector2(5500, 610)
 
 [node name="SlimeC" parent="." instance=ExtResource("2")]
-position = Vector2(1750, 610)
+position = Vector2(9000, 610)
 
 [node name="Boss" parent="." instance=ExtResource("3")]
-position = Vector2(3100, 570)
+position = Vector2(20500, 570)
 
 [node name="Camera2D" type="Camera2D" parent="Player"]
 position = Vector2(360, -80)
@@ -60,36 +60,36 @@ position_smoothing_speed = 5.0
 [node name="HUD" parent="." instance=ExtResource("4")]
 
 [node name="Beetle" parent="." instance=ExtResource("6")]
-position = Vector2(920, 610)
+position = Vector2(6500, 610)
 
 [node name="Bee" parent="." instance=ExtResource("7")]
-position = Vector2(1380, 480)
+position = Vector2(11000, 480)
 
 [node name="SpikeTurtle" parent="." instance=ExtResource("8")]
-position = Vector2(2050, 610)
+position = Vector2(14500, 610)
 
 [node name="Plant" parent="." instance=ExtResource("9")]
-position = Vector2(2440, 610)
+position = Vector2(17000, 610)
 
 [node name="CoinLineA" parent="." instance=ExtResource("10")]
-position = Vector2(430, 520)
+position = Vector2(1000, 520)
 
 [node name="CoinLineB" parent="." instance=ExtResource("10")]
-position = Vector2(480, 470)
+position = Vector2(1400, 470)
 
 [node name="CoinLineC" parent="." instance=ExtResource("10")]
-position = Vector2(530, 520)
+position = Vector2(1800, 520)
 
 [node name="CoinLineD" parent="." instance=ExtResource("10")]
-position = Vector2(1570, 500)
+position = Vector2(5000, 520)
 
 [node name="CoinLineE" parent="." instance=ExtResource("10")]
-position = Vector2(1620, 450)
+position = Vector2(5400, 470)
 
 [node name="CoinLineF" parent="." instance=ExtResource("10")]
-position = Vector2(1670, 500)
+position = Vector2(5800, 520)
 
 [node name="UpgradeMenu" parent="." instance=ExtResource("11")]
 
 [node name="Checkpoint" parent="." instance=ExtResource("12")]
-position = Vector2(2250, 610)
+position = Vector2(11000, 610)
