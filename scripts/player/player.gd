@@ -15,8 +15,9 @@ const INVULNERABLE_TIME: float = 1.5
 const SWIPE_THRESHOLD: float = 55.0
 const KNOCKBACK_DURATION: float = 0.22
 const KNOCKBACK_SPEED: float = 260.0
-const KNOCKBACK_DURATION: float = 0.22
-const KNOCKBACK_SPEED: float = 260.0
+const SLOW_MOTION_DURATION: float = 3.0
+const SLOW_MOTION_SCALE: float = 0.45
+const GRAPPLE_SPEED: float = 620.0
 
 @export var max_health: int = 3
 @export var can_double_jump: bool = false
@@ -42,6 +43,7 @@ var invulnerable: bool = false
 var dashing: bool = false
 var sliding: bool = false
 var dash_timer: float = 0.0
+var dash_charges: int = 1
 var slide_timer: float = 0.0
 var touch_start: Vector2 = Vector2.ZERO
 var touch_active: bool = false
@@ -53,8 +55,6 @@ var flash_clock: float = 0.0
 var gravity_direction: float = 1.0
 var slow_motion_active: bool = false
 var slow_motion_timer: float = 0.0
-var knockback_timer: float = 0.0
-var knockback_direction: float = -1.0
 
 func _ready() -> void:
     if GameManager.has_upgrade("heart"):
@@ -68,56 +68,65 @@ func _ready() -> void:
     can_gravity_flip = GameManager.has_upgrade("gravity_flip")
     can_slow_motion = GameManager.has_upgrade("slow_motion")
     can_mega_jump = GameManager.has_upgrade("mega_jump")
+    dash_charges = 2 if GameManager.has_upgrade("double_dash") else 1
     add_to_group("player")
+
+func _exit_tree() -> void:
+    if slow_motion_active:
+        Engine.time_scale = 1.0
 
 func _physics_process(delta: float) -> void:
     if slow_motion_active:
         slow_motion_timer -= delta
         if slow_motion_timer <= 0.0:
-            slow_motion_active = false
-            Engine.time_scale = 1.0
+            _end_slow_motion()
+
+    up_direction = Vector2.UP if gravity_direction > 0.0 else Vector2.DOWN
     if not is_on_floor():
         velocity.y += GRAVITY * gravity_multiplier * gravity_direction * delta
     else:
         jumps_used = 0
+        dash_charges = 2 if GameManager.has_upgrade("double_dash") else 1
         combo = 0
+
     if knockback_timer > 0.0:
         knockback_timer = maxf(knockback_timer - delta, 0.0)
         velocity.x = knockback_direction * KNOCKBACK_SPEED
     else:
-        if knockback_timer > 0.0:
-        knockback_timer = maxf(knockback_timer - delta, 0.0)
-        velocity.x = knockback_direction * KNOCKBACK_SPEED
-    else:
-        velocity.x = (-RUN_SPEED if invert_controls else RUN_SPEED) * run_speed_multiplier + wind_force
+        var forward: float = -1.0 if invert_controls else 1.0
+        velocity.x = RUN_SPEED * run_speed_multiplier * forward + wind_force
+
     if is_on_floor() and ice_friction < 1.0 and knockback_timer <= 0.0:
         velocity.x = lerpf(velocity.x, RUN_SPEED * run_speed_multiplier + wind_force, ice_friction)
+
     if dashing:
         dash_timer -= delta
-        velocity.x = DASH_SPEED
+        velocity.x = DASH_SPEED * (-1.0 if invert_controls else 1.0)
         if dash_timer <= 0.0:
             dashing = false
+
     if invulnerable:
         flash_clock += delta
-        visual.modulate.a = 0.35 if int(flash_clock * 12.0) % 2 == 0 else 1.0
+        visual.modulate = Color(1.0, 1.0, 1.0, 0.35 if int(flash_clock * 12.0) % 2 == 0 else 1.0)
+
     if sliding:
         slide_timer -= delta
         if slide_timer <= 0.0:
             _end_slide()
+
     if Input.is_action_just_pressed("jump"):
         jump()
     if Input.is_action_just_pressed("slide"):
         start_slide()
     if Input.is_action_just_pressed("dash"):
         start_dash()
-    if slow_motion_active:
-        slow_motion_timer -= delta
-        if slow_motion_timer <= 0.0:
-            slow_motion_active = false
-            Engine.time_scale = 1.0
+    if Input.is_action_just_pressed("ui_up") and not is_on_floor():
+        _activate_air_ability(-1.0)
+
     var impact_velocity_y: float = velocity.y
     move_and_slide()
     _process_contacts(impact_velocity_y)
+
     if global_position.y > 1100.0:
         take_damage(max_health)
 
@@ -129,37 +138,39 @@ func _unhandled_input(event: InputEvent) -> void:
             touch_active = true
         else:
             if touch_active and touch.position.distance_to(touch_start) < SWIPE_THRESHOLD:
-                _try_jump()
+                jump()
             touch_active = false
     elif event is InputEventScreenDrag and touch_active:
         var drag: InputEventScreenDrag = event
-        var delta: Vector2 = drag.position - touch_start
-        if delta.y > SWIPE_THRESHOLD:
+        var drag_delta: Vector2 = drag.position - touch_start
+        if drag_delta.y > SWIPE_THRESHOLD:
             start_slide()
             touch_active = false
-        elif delta.x > SWIPE_THRESHOLD and not is_on_floor():
+        elif drag_delta.x > SWIPE_THRESHOLD and not is_on_floor():
             start_dash()
             touch_active = false
-        elif delta.y < -SWIPE_THRESHOLD and not is_on_floor():
-            _activate_air_ability()
+        elif drag_delta.y < -SWIPE_THRESHOLD and not is_on_floor():
+            _activate_air_ability(drag_delta.x)
             touch_active = false
 
-func _try_jump() -> void:
-    jump()
-
-func _activate_air_ability() -> void:
-    if can_gravity_flip:
+func _activate_air_ability(horizontal_delta: float) -> void:
+    if can_gravity_flip and horizontal_delta < 0.0:
         gravity_direction *= -1.0
         velocity.y = 0.0
-    elif can_slow_motion and not slow_motion_active:
+    elif can_slow_motion and horizontal_delta >= 0.0 and not slow_motion_active:
         slow_motion_active = true
-        slow_motion_timer = 3.0
-        Engine.time_scale = 0.45
+        slow_motion_timer = SLOW_MOTION_DURATION
+        Engine.time_scale = SLOW_MOTION_SCALE
     elif can_grapple:
         var anchors: Array[Node] = get_tree().get_nodes_in_group("grapple_points")
         if not anchors.is_empty():
             var anchor: Node2D = anchors[0] as Node2D
-            velocity = (anchor.global_position - global_position).normalized() * 620.0
+            velocity = (anchor.global_position - global_position).normalized() * GRAPPLE_SPEED
+
+func _end_slow_motion() -> void:
+    slow_motion_active = false
+    slow_motion_timer = 0.0
+    Engine.time_scale = 1.0
 
 func _process_contacts(impact_velocity_y: float) -> void:
     for index: int in range(get_slide_collision_count()):
@@ -167,7 +178,7 @@ func _process_contacts(impact_velocity_y: float) -> void:
         var target: Object = collision.get_collider()
         if target is BaseEnemy:
             var enemy: BaseEnemy = target as BaseEnemy
-            if impact_velocity_y > 0.0 and global_position.y < enemy.global_position.y:
+            if impact_velocity_y * gravity_direction > 0.0 and global_position.y < enemy.global_position.y:
                 enemy.receive_stomp()
                 stomp_bounce()
             else:
@@ -175,7 +186,7 @@ func _process_contacts(impact_velocity_y: float) -> void:
                 take_damage(enemy.contact_damage)
         elif target is BaseBoss:
             var boss: BaseBoss = target as BaseBoss
-            if impact_velocity_y > 0.0 and global_position.y < boss.global_position.y:
+            if impact_velocity_y * gravity_direction > 0.0 and global_position.y < boss.global_position.y:
                 boss.take_stomp()
                 stomp_bounce()
             else:
@@ -189,17 +200,18 @@ func jump() -> void:
         velocity.y = JUMP_VELOCITY * jump_multiplier * gravity_direction
         jumps_used = 1
     elif is_on_wall() and can_wall_jump:
-        velocity.y = JUMP_VELOCITY
+        velocity.y = JUMP_VELOCITY * gravity_direction
         velocity.x = get_wall_normal().x * RUN_SPEED * 1.2
     elif can_double_jump and jumps_used < 2:
         velocity.y = DOUBLE_JUMP_VELOCITY * gravity_direction
         jumps_used += 1
 
 func start_dash() -> void:
-    if not can_dash or is_on_floor() or dashing:
+    if not can_dash or is_on_floor() or dashing or dash_charges <= 0:
         return
     dashing = true
     dash_timer = DASH_DURATION
+    dash_charges -= 1
 
 func start_slide() -> void:
     if sliding or not is_on_floor():
@@ -232,7 +244,7 @@ func take_damage(amount: int) -> void:
     GameManager.damage_player(amount)
     knockback_direction = -1.0
     knockback_timer = KNOCKBACK_DURATION
-    velocity.y = -320.0
+    velocity.y = -320.0 * gravity_direction
     invulnerable = true
     var timer: SceneTreeTimer = get_tree().create_timer(INVULNERABLE_TIME)
     timer.timeout.connect(_clear_invulnerability)
@@ -243,11 +255,9 @@ func _clear_invulnerability() -> void:
     invulnerable = false
     visual.modulate = Color.WHITE
     flash_clock = 0.0
-    visual.modulate = Color.WHITE
-    flash_clock = 0.0
 
 func stomp_bounce() -> void:
-    velocity.y = JUMP_VELOCITY * 0.72
+    velocity.y = JUMP_VELOCITY * 0.72 * gravity_direction
     combo += 1
     var combo_limit: int = 12 if GameManager.has_upgrade("combo") else 8
     GameManager.add_score(100 * mini(combo, combo_limit))
