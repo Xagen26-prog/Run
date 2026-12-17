@@ -2,12 +2,14 @@ extends Control
 
 @onready var start_button: Button = $Panel/Content/Start
 @onready var quit_button: Button = $Panel/Content/Quit
+@onready var settings_button: Button = $Panel/Content/Settings
 @onready var best_score_label: Label = $Panel/Content/BestScore
 
 func _ready() -> void:
     _apply_menu_visual_style()
     start_button.pressed.connect(_start)
     quit_button.pressed.connect(_quit)
+    settings_button.pressed.connect(_open_settings)
     best_score_label.text = "Рекорд: %d" % GameManager.best_score
     best_score_label.text += "   Достижения: %d" % GameManager.achievements.size()
 
@@ -33,6 +35,7 @@ func _apply_menu_visual_style() -> void:
     best_score_label.add_theme_constant_override("shadow_offset_y", 2)
 
     _style_menu_button(start_button, Color(0.06, 0.34, 0.39, 1.0), Color(0.25, 0.92, 0.86, 1.0))
+    _style_menu_button(settings_button, Color(0.08, 0.22, 0.36, 1.0), Color(0.34, 0.72, 1.0, 1.0))
     _style_menu_button(quit_button, Color(0.25, 0.12, 0.2, 1.0), Color(0.94, 0.4, 0.43, 1.0))
 
 func _style_menu_button(button: Button, base_color: Color, edge_color: Color) -> void:
@@ -58,3 +61,6 @@ func _start() -> void:
 
 func _quit() -> void:
     get_tree().quit()
+
+func _open_settings() -> void:
+    get_tree().change_scene_to_file("res://scenes/Settings.tscn")
