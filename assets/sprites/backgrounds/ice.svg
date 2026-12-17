@@ -1,16 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
-<defs>
- <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c91c5"/><stop offset="1" stop-color="#d6f5f4"/></linearGradient>
- <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d9bb5"/><stop offset="1" stop-color="#315c7c"/></linearGradient>
- <radialGradient id="glow"><stop stop-color="#e6ffff" stop-opacity=".5"/><stop offset="1" stop-color="#e6ffff" stop-opacity="0"/></radialGradient>
-</defs>
-<rect width="1280" height="720" fill="url(#sky)"/>
-<circle cx="1010" cy="145" r="170" fill="url(#glow)"/>
-<circle cx="1010" cy="145" r="48" fill="#e6ffff" opacity=".72"/>
-<path d="M0 455 Q150 350 310 440 T640 415 T960 435 T1280 390 V720 H0Z" fill="#9acbd8" opacity=".78"/>
-<path d="M0 520 Q170 410 340 510 T680 475 T1010 500 T1280 455 V720 H0Z" fill="#5d9bb5" opacity=".9"/>
-<path d="M0 585 Q170 500 360 570 T720 545 T1050 570 T1280 535 V720 H0Z" fill="url(#ground)"/>
-<g fill="#315c7c"><path d="M130 500 L150 330 L170 500Z M115 425 L150 285 L185 425Z M1080 500 L1110 300 L1140 500Z M1065 420 L1110 250 L1155 420Z"/><rect x="144" y="470" width="12" height="65" fill="#503d30"/><rect x="1104" y="465" width="12" height="70" fill="#503d30"/></g>
-<path d="M0 645 Q180 610 360 646 T720 630 T1080 650 T1280 625 V720 H0Z" fill="#315c7c"/>
-<g fill="#e6ffff" opacity=".55"><circle cx="80" cy="540" r="4"/><circle cx="410" cy="510" r="3"/><circle cx="790" cy="570" r="5"/><circle cx="1210" cy="535" r="3"/></g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"><defs><linearGradient id="s" y2="1"><stop stop-color="#316b9a"/><stop offset="1" stop-color="#d7f6f7"/></linearGradient><linearGradient id="g" y2="1"><stop stop-color="#7fc5d8"/><stop offset="1" stop-color="#315b7c"/></linearGradient></defs><rect width="1280" height="720" fill="url(#s)"/><circle cx="1030" cy="145" r="65" fill="#eaffff" opacity=".8"/><path d="M0 475L130 270 240 410 390 190 535 450 680 245 820 450 980 185 1130 440 1240 280 1280 340V720H0" fill="#a5d5e0"/><path d="M0 510L190 360 300 485 500 300 670 490 860 340 1030 500 1180 350 1280 440V720H0" fill="#679bb4"/><g fill="#d9fbff" stroke="#8ac9df" stroke-width="5"><path d="M125 560V390l50-95 48 95v170zM890 560V340l70-140 70 140v220zM1080 560V420l42-90 42 90v140z"/></g><path d="M0 585Q180 540 360 585T720 570T1080 590T1280 565V720H0" fill="url(#g)"/><path d="M0 650Q240 615 480 650T960 645T1280 650V720H0" fill="#244963"/><g stroke="#eaffff" stroke-width="3" opacity=".8"><path d="M70 130l22 30m-10-42l-12 40M540 110l18 25m-4-40l-14 40M760 180l20 30m-5-45l-15 45M1170 120l20 30m-6-44l-14 44"/></g><g fill="#fff"><circle cx="260" cy="210" r="3"/><circle cx="610" cy="155" r="4"/><circle cx="830" cy="80" r="3"/><circle cx="1150" cy="280" r="4"/></g></svg>
