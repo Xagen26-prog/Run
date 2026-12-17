@@ -58,6 +58,7 @@ func _spawn_hazard(kind: String, origin: Vector2) -> void:
 
 func _telegraph(name: String, hazard: String) -> void:
     telegraph_changed.emit(name)
+    attack_telegraphed.emit(name)
     arena_hazard_requested.emit(hazard, global_position)
     open_weakness(0.9 if phase == 1 else 0.75)
 
