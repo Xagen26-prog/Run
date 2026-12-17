@@ -159,14 +159,19 @@ func _unhandled_input(event: InputEvent) -> void:
             touch_active = false
 
 func _activate_air_ability(horizontal_delta: float) -> void:
-    if can_gravity_flip and horizontal_delta < 0.0:
+    if can_gravity_flip and horizontal_delta < -SWIPE_THRESHOLD:
         gravity_direction *= -1.0
         velocity.y = 0.0
-    elif can_slow_motion and horizontal_delta >= 0.0 and not slow_motion_active:
+    elif can_grapple and absf(horizontal_delta) <= SWIPE_THRESHOLD:
+        _use_grapple()
+    elif can_slow_motion and horizontal_delta > SWIPE_THRESHOLD and not slow_motion_active:
         slow_motion_active = true
         slow_motion_timer = SLOW_MOTION_DURATION
         Engine.time_scale = SLOW_MOTION_SCALE
-    elif can_grapple:
+
+func _use_grapple() -> void:
+    if not can_grapple:
+        return
         var anchors: Array[Node] = get_tree().get_nodes_in_group("grapple_points")
         var nearest_anchor: Node2D = null
         var nearest_distance: float = 900.0
@@ -196,7 +201,7 @@ func _process_contacts(impact_velocity_y: float) -> void:
                 stomp_bounce()
             else:
                 enemy.player_hit.emit(enemy.contact_damage)
-                take_damage(enemy.contact_damage)
+                take_damage(enemy.contact_damage, enemy.global_position)
         elif target is BaseBoss:
             var boss: BaseBoss = target as BaseBoss
             var boss_is_below: bool = global_position.y < boss.global_position.y if gravity_direction > 0.0 else global_position.y > boss.global_position.y
@@ -204,7 +209,7 @@ func _process_contacts(impact_velocity_y: float) -> void:
                 boss.take_stomp()
                 stomp_bounce()
             else:
-                take_damage(1)
+                take_damage(1, boss.global_position)
 
 func jump() -> void:
     if sliding:
@@ -245,7 +250,7 @@ func _end_slide() -> void:
     hitbox.scale.y = 1.0
     hitbox.position.y = 0.0
 
-func take_damage(amount: int) -> void:
+func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
     if invulnerable:
         return
     if shield_active:
@@ -264,7 +269,9 @@ func take_damage(amount: int) -> void:
     shake_tween.tween_property(camera, "offset", Vector2.ZERO, 0.18)
     health_changed.emit(health)
     GameManager.damage_player(amount)
-    knockback_direction = -1.0
+    knockback_direction = signf(global_position.x - source_position.x) if source_position != Vector2.ZERO else -1.0
+    if is_zero_approx(knockback_direction):
+        knockback_direction = -1.0
     knockback_timer = KNOCKBACK_DURATION
     velocity.y = -320.0 * gravity_direction
     invulnerable = true
