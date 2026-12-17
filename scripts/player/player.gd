@@ -201,6 +201,8 @@ func _physics_process(delta: float) -> void:
 
     if Input.is_action_just_pressed("jump"):
         request_jump()
+    if Input.is_action_just_released("jump") and velocity.y * gravity_direction < -180.0:
+        velocity.y *= 0.52
     if jump_buffer_timer > 0.0:
         jump()
     if Input.is_action_just_pressed("slide"):
