@@ -36,34 +36,42 @@ func _boss_ai(_delta: float) -> void:
     pass
 
 func take_stomp() -> void:
-    if vulnerable and alive:
-        health -= 1
-        health_changed.emit(health, max_health)
-        if health <= 0:
-            alive = false
-            AudioManager.play_sfx("boss")
-            var burst: BossDeathBurst = DEATH_BURST_SCENE.instantiate() as BossDeathBurst
-            get_tree().current_scene.add_child(burst)
-            burst.global_position = global_position
-            var death_tween: Tween = create_tween()
-            death_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-            death_tween.tween_property(visual, "scale", Vector2(1.6, 0.15), 0.28)
-            death_tween.tween_callback(queue_free)
-            Engine.time_scale = 0.25
-            var finale_timer: SceneTreeTimer = get_tree().create_timer(0.5, true, false, true)
-            finale_timer.timeout.connect(func() -> void: Engine.time_scale = 1.0)
-            var players: Array[Node] = get_tree().get_nodes_in_group("player")
-            if not players.is_empty():
-                var player: Node = players[0]
-                var camera: Camera2D = player.get_node_or_null("Camera2D") as Camera2D
-                if camera != null:
-                    camera.offset = Vector2(18.0, 0.0)
-                    var shake_tween: Tween = camera.create_tween()
-                    shake_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-                    shake_tween.tween_property(camera, "offset", Vector2.ZERO, 0.35)
-            defeated.emit()
+    if not vulnerable or not alive:
+        return
+    health = maxi(health - 1, 0)
+    health_changed.emit(health, max_health)
+    visual.modulate = Color(1.0, 0.82, 0.45, 1.0)
+    if health <= 0:
+        alive = false
+        AudioManager.play_sfx("boss")
+        var burst: BossDeathBurst = DEATH_BURST_SCENE.instantiate() as BossDeathBurst
+        get_tree().current_scene.add_child(burst)
+        burst.global_position = global_position
+        var death_tween: Tween = create_tween()
+        death_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+        death_tween.tween_property(visual, "scale", Vector2(1.6, 0.15), 0.28)
+        death_tween.tween_callback(queue_free)
+        Engine.time_scale = 0.25
+        var finale_timer: SceneTreeTimer = get_tree().create_timer(0.5, true, false, true)
+        finale_timer.timeout.connect(func() -> void: Engine.time_scale = 1.0)
+        var players: Array[Node] = get_tree().get_nodes_in_group("player")
+        if not players.is_empty():
+            var player: Node = players[0]
+            var camera: Camera2D = player.get_node_or_null("Camera2D") as Camera2D
+            if camera != null:
+                camera.offset = Vector2(18.0, 0.0)
+                var shake_tween: Tween = camera.create_tween()
+                shake_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+                shake_tween.tween_property(camera, "offset", Vector2.ZERO, 0.35)
+        defeated.emit()
 
 func open_weakness(duration: float = 1.0) -> void:
     vulnerable = true
+    visual.modulate = Color(1.0, 0.72, 0.25, 1.0)
     var timer: SceneTreeTimer = get_tree().create_timer(duration)
-    timer.timeout.connect(func() -> void: vulnerable = false)
+    timer.timeout.connect(_close_weakness)
+
+func _close_weakness() -> void:
+    vulnerable = false
+    if is_instance_valid(visual):
+        visual.modulate = Color.WHITE

@@ -2,10 +2,15 @@ extends Node2D
 class_name LevelController
 
 const BOSS_TRIGGER_X: float = 19000.0
+const LEVEL_LENGTH: float = 22000.0
+const FLOOR_Y: float = 670.0
+const ENEMY_SPAWN_START: float = 1600.0
+const ENEMY_SPAWN_STEP: float = 1550.0
 
 @onready var player: RunnerPlayer = $Player
 @onready var boss: BaseBoss = $Boss
 @onready var upgrade_menu: UpgradeMenu = $UpgradeMenu
+@onready var camera: Camera2D = $Player/Camera2D
 
 var boss_started: bool = false
 
@@ -19,15 +24,153 @@ func _ready() -> void:
     upgrade_menu.hide()
     upgrade_menu.process_mode = Node.PROCESS_MODE_ALWAYS
     upgrade_menu.continue_pressed.connect(_continue_after_upgrade)
+    camera.top_level = true
+    camera.position_smoothing_enabled = false
+    camera.make_current()
+    camera.global_position = Vector2(player.global_position.x + 360.0, 490.0)
+    _build_level_geometry()
+    _spawn_additional_enemies()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+    if is_instance_valid(camera):
+        var camera_target_x: float = player.global_position.x + 360.0
+        camera.global_position.x = lerpf(camera.global_position.x, camera_target_x, clampf(8.0 * delta, 0.0, 1.0))
+        camera.global_position.y = 490.0
+
     if not boss_started and player.global_position.x >= BOSS_TRIGGER_X:
         boss_started = true
         player.arena_mode = true
-        boss.global_position = player.global_position + Vector2(90.0, 0.0)
+        boss.global_position = player.global_position + Vector2(35.0, 0.0)
         boss.visible = true
         boss.collision_layer = 4
         boss.set_physics_process(true)
+        boss.open_weakness(3.0)
+
+func _build_level_geometry() -> void:
+    var old_ground: Node = get_node_or_null("Ground")
+    if old_ground != null:
+        var old_shape: CollisionShape2D = old_ground.get_node_or_null("CollisionShape2D") as CollisionShape2D
+        if old_shape != null:
+            old_shape.set_deferred("disabled", true)
+        var old_visual: CanvasItem = old_ground.get_node_or_null("Visual") as CanvasItem
+        if old_visual != null:
+            old_visual.hide()
+
+    var level_index: int = clampi(GameManager.current_level, 1, 10)
+    var shift: float = float((level_index - 1) % 4) * 90.0
+    var gaps: Array[Vector2] = [
+        Vector2(3300.0 + shift, 3470.0 + shift),
+        Vector2(6750.0 - shift, 6940.0 - shift),
+        Vector2(10150.0 + shift, 10400.0 + shift),
+        Vector2(13700.0 - shift, 13940.0 - shift),
+        Vector2(17100.0 + shift, 17370.0 + shift)
+    ]
+
+    var cursor: float = 0.0
+    for gap: Vector2 in gaps:
+        if gap.x > cursor:
+            _create_solid_box("GroundSegment", Vector2((cursor + gap.x) * 0.5, FLOOR_Y), Vector2(gap.x - cursor, 100.0), _ground_color())
+        cursor = gap.y
+    if cursor < LEVEL_LENGTH:
+        _create_solid_box("GroundSegment", Vector2((cursor + LEVEL_LENGTH) * 0.5, FLOOR_Y), Vector2(LEVEL_LENGTH - cursor, 100.0), _ground_color())
+
+    var platform_x: Array[float] = [1250.0, 2050.0, 4100.0, 4850.0, 7550.0, 8350.0, 11200.0, 12000.0, 14700.0, 15500.0, 18100.0]
+    for i: int in range(platform_x.size()):
+        var x: float = platform_x[i] + shift * (1.0 if i % 2 == 0 else -1.0)
+        var y: float = 505.0 if i % 3 == 0 else 525.0
+        _create_solid_box("AirPlatform", Vector2(x, y), Vector2(190.0, 24.0), _platform_color())
+
+    var block_x: Array[float] = [2850.0, 5350.0, 7900.0, 9350.0, 12150.0, 14900.0, 16400.0, 18100.0]
+    for i: int in range(block_x.size()):
+        var x: float = block_x[i] + shift * (1.0 if i % 2 == 0 else -1.0)
+        var block_height: float = 72.0 if i % 2 == 0 else 104.0
+        _create_solid_box("StoneBlock", Vector2(x, FLOOR_Y - 50.0 - block_height * 0.5), Vector2(58.0, block_height), _block_color())
+
+func _create_solid_box(node_name: String, center: Vector2, dimensions: Vector2, fill_color: Color) -> void:
+    var body: StaticBody2D = StaticBody2D.new()
+    body.name = node_name
+    body.position = center
+    body.collision_layer = 1
+    body.collision_mask = 0
+    add_child(body)
+
+    var shape_node: CollisionShape2D = CollisionShape2D.new()
+    var rectangle: RectangleShape2D = RectangleShape2D.new()
+    rectangle.size = dimensions
+    shape_node.shape = rectangle
+    body.add_child(shape_node)
+
+    var visual: Polygon2D = Polygon2D.new()
+    visual.polygon = PackedVector2Array([
+        Vector2(-dimensions.x * 0.5, -dimensions.y * 0.5),
+        Vector2(dimensions.x * 0.5, -dimensions.y * 0.5),
+        Vector2(dimensions.x * 0.5, dimensions.y * 0.5),
+        Vector2(-dimensions.x * 0.5, dimensions.y * 0.5)
+    ])
+    visual.color = fill_color
+    body.add_child(visual)
+
+    var top_edge: Polygon2D = Polygon2D.new()
+    top_edge.polygon = PackedVector2Array([
+        Vector2(-dimensions.x * 0.5, -dimensions.y * 0.5),
+        Vector2(dimensions.x * 0.5, -dimensions.y * 0.5),
+        Vector2(dimensions.x * 0.5, -dimensions.y * 0.5 + 9.0),
+        Vector2(-dimensions.x * 0.5, -dimensions.y * 0.5 + 9.0)
+    ])
+    top_edge.color = _platform_color()
+    body.add_child(top_edge)
+
+func _ground_color() -> Color:
+    var palette: Array[Color] = [
+        Color(0.20, 0.38, 0.25), Color(0.48, 0.31, 0.17),
+        Color(0.23, 0.22, 0.25), Color(0.55, 0.72, 0.84),
+        Color(0.36, 0.17, 0.12), Color(0.34, 0.36, 0.43),
+        Color(0.10, 0.36, 0.40), Color(0.30, 0.48, 0.57),
+        Color(0.12, 0.23, 0.42), Color(0.20, 0.24, 0.40)
+    ]
+    return palette[clampi(GameManager.current_level - 1, 0, 9)]
+
+func _platform_color() -> Color:
+    return _ground_color().lightened(0.28)
+
+func _block_color() -> Color:
+    return _ground_color().darkened(0.12)
+
+func _spawn_additional_enemies() -> void:
+    var enemy_paths: Array[String] = []
+    match clampi(GameManager.current_level, 1, 10):
+        1:
+            enemy_paths = ["res://scenes/EnemySlime.tscn", "res://scenes/EnemyBeetle.tscn", "res://scenes/EnemyBee.tscn", "res://scenes/EnemySpikeTurtle.tscn", "res://scenes/EnemyPlant.tscn"]
+        2:
+            enemy_paths = ["res://scenes/enemies/SandScorpion.tscn", "res://scenes/enemies/DuneMimic.tscn", "res://scenes/enemies/DustMoth.tscn", "res://scenes/enemies/SandShark.tscn", "res://scenes/enemies/CactusTurret.tscn"]
+        3:
+            enemy_paths = ["res://scenes/enemies/CaveBat.tscn", "res://scenes/enemies/CrystalCrawler.tscn", "res://scenes/enemies/StoneSentinel.tscn", "res://scenes/enemies/CaveWisp.tscn", "res://scenes/enemies/StalactiteBug.tscn"]
+        4:
+            enemy_paths = ["res://scenes/enemies/FrostWolf.tscn", "res://scenes/enemies/IceGolem.tscn", "res://scenes/enemies/SnowOwl.tscn", "res://scenes/enemies/GlacierCrab.tscn", "res://scenes/enemies/FrostTurret.tscn"]
+        5:
+            enemy_paths = ["res://scenes/enemies/FireSlime.tscn", "res://scenes/enemies/MagmaGolem.tscn", "res://scenes/enemies/LavaBat.tscn", "res://scenes/enemies/AshPhantom.tscn", "res://scenes/enemies/FireTurret.tscn"]
+        6:
+            enemy_paths = ["res://scenes/enemies/GearGuard.tscn", "res://scenes/enemies/BladeHound.tscn", "res://scenes/enemies/ClockworkBee.tscn", "res://scenes/enemies/TrapMimic.tscn", "res://scenes/enemies/IronSentinel.tscn"]
+        7:
+            enemy_paths = ["res://scenes/enemies/AbyssEel.tscn", "res://scenes/enemies/CoralCrawler.tscn", "res://scenes/enemies/PufferFish.tscn", "res://scenes/enemies/ReefJelly.tscn", "res://scenes/enemies/InkTurret.tscn"]
+        8:
+            enemy_paths = ["res://scenes/enemies/CloudRay.tscn", "res://scenes/enemies/WindSprite.tscn", "res://scenes/enemies/StormHawk.tscn", "res://scenes/enemies/SkyGolem.tscn", "res://scenes/enemies/GustTurret.tscn"]
+        9:
+            enemy_paths = ["res://scenes/enemies/GlitchBug.tscn", "res://scenes/enemies/PixelSlime.tscn", "res://scenes/enemies/DataWraith.tscn", "res://scenes/enemies/PortalMimic.tscn", "res://scenes/enemies/VirusDrone.tscn"]
+        10:
+            enemy_paths = ["res://scenes/enemies/UFO.tscn", "res://scenes/enemies/SpaceJelly.tscn", "res://scenes/enemies/AsteroidCrab.tscn", "res://scenes/enemies/GravityOrb.tscn", "res://scenes/enemies/LaserDrone.tscn"]
+
+    for i: int in range(10):
+        var enemy_path: String = enemy_paths[i % enemy_paths.size()]
+        var packed_enemy: PackedScene = load(enemy_path) as PackedScene
+        if packed_enemy == null:
+            push_warning("Не удалось загрузить врага: " + enemy_path)
+            continue
+        var enemy: Node2D = packed_enemy.instantiate() as Node2D
+        add_child(enemy)
+        var enemy_x: float = ENEMY_SPAWN_START + ENEMY_SPAWN_STEP * float(i)
+        var enemy_y: float = 610.0 if i % 3 != 1 else 500.0
+        enemy.global_position = Vector2(enemy_x, enemy_y)
 
 func _on_boss_defeated() -> void:
     GameManager.add_score(1000)
