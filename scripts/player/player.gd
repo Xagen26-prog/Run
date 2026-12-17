@@ -5,7 +5,7 @@ signal health_changed(value: int)
 signal died
 
 const RUN_SPEED: float = 330.0
-const JUMP_VELOCITY: float = -650.0
+const JUMP_VELOCITY: float = -700.0
 const DOUBLE_JUMP_VELOCITY: float = -590.0
 const GRAVITY: float = 1500.0
 const DASH_SPEED: float = 760.0
@@ -36,6 +36,8 @@ const TOUCH_GESTURE_GRACE: float = 0.10
 @export var invert_controls: bool = false
 @export var arena_mode: bool = false
 @export var ice_friction: float = 1.0
+@export var arena_left_limit: float = 19050.0
+@export var arena_right_limit: float = 21750.0
 
 @onready var visual: Sprite2D = $Visual
 @onready var hitbox: CollisionShape2D = $CollisionShape2D
@@ -74,8 +76,10 @@ var landing_squash: float = 0.0
 var was_on_floor: bool = false
 
 func _ready() -> void:
+    max_health += mini(int(GameManager.coins / 10), 5)
     if GameManager.has_upgrade("heart"):
         max_health += 1
+    GameManager.extra_life_awarded.connect(_on_extra_life_awarded)
     health = max_health
     GameManager.health = health
     GameManager.health_changed.emit(health)
@@ -172,14 +176,9 @@ func _physics_process(delta: float) -> void:
         knockback_timer = maxf(knockback_timer - delta, 0.0)
         velocity.x = knockback_direction * KNOCKBACK_SPEED
     elif arena_mode:
-        arena_move_timer = maxf(arena_move_timer - delta, 0.0)
-        var arena_axis: float = Input.get_axis("ui_left", "ui_right")
-        if not is_zero_approx(arena_axis):
-            velocity.x = arena_axis * RUN_SPEED * 0.75
-        elif arena_move_timer > 0.0:
-            velocity.x = arena_move_direction * RUN_SPEED * 0.75
-        else:
-            velocity.x = 0.0
+        if is_zero_approx(arena_move_direction):
+            arena_move_direction = 1.0
+        velocity.x = arena_move_direction * RUN_SPEED * 0.78
     else:
         var forward: float = -1.0 if invert_controls else 1.0
         velocity.x = RUN_SPEED * run_speed_multiplier * forward + wind_force
@@ -220,6 +219,13 @@ func _physics_process(delta: float) -> void:
 
     var impact_velocity_y: float = velocity.y
     move_and_slide()
+    if arena_mode:
+        if global_position.x <= arena_left_limit:
+            global_position.x = arena_left_limit
+            arena_move_direction = 1.0
+        elif global_position.x >= arena_right_limit:
+            global_position.x = arena_right_limit
+            arena_move_direction = -1.0
     _process_contacts(impact_velocity_y)
     if is_on_floor() and absf(velocity.x) > 90.0 and run_dust_clock <= 0.0 and not sliding:
         _spawn_run_dust()
@@ -331,15 +337,13 @@ func _process_contacts(impact_velocity_y: float) -> void:
             var boss: BaseBoss = target as BaseBoss
             var boss_is_below: bool = global_position.y < boss.global_position.y if gravity_direction > 0.0 else global_position.y > boss.global_position.y
             var stomp_contact: bool = impact_velocity_y * gravity_direction > 0.0 and boss_is_below
-            if stomp_contact and boss.vulnerable:
+            if stomp_contact:
                 if boss.take_stomp():
                     stomp_bounce()
                 else:
                     velocity.y = JUMP_VELOCITY * 0.35 * gravity_direction
-            elif not stomp_contact:
-                take_damage(1, boss.global_position)
             else:
-                velocity.y = JUMP_VELOCITY * 0.35 * gravity_direction
+                take_damage(1, boss.global_position)
 
 func request_jump() -> void:
     jump_buffer_timer = JUMP_BUFFER_TIME
@@ -464,6 +468,13 @@ func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
 
 func _clear_invulnerability() -> void:
     invulnerable = false
+
+func _on_extra_life_awarded() -> void:
+    max_health += 1
+    health += 1
+    GameManager.health = health
+    health_changed.emit(health)
+    GameManager.health_changed.emit(health)
     visual.modulate = Color.WHITE
     flash_clock = 0.0
 
