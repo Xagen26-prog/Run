@@ -249,6 +249,7 @@ func take_damage(amount: int) -> void:
         shield_timer.timeout.connect(_clear_invulnerability)
         return
     health = maxi(health - amount, 0)
+    AudioManager.set_intensity(1.8)
     if OS.has_feature("android"):
         Input.vibrate_handheld(90)
     camera.offset = Vector2(8.0, 0.0)
@@ -273,6 +274,7 @@ func _clear_invulnerability() -> void:
 func stomp_bounce() -> void:
     velocity.y = JUMP_VELOCITY * 0.72 * gravity_direction
     combo += 1
+    AudioManager.set_intensity(1.4 if combo >= 3 else 1.0)
     if combo >= 5:
         GameManager.unlock_achievement("combo_5")
     var combo_limit: int = 12 if GameManager.has_upgrade("combo") else 8
