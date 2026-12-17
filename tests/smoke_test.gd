@@ -204,10 +204,11 @@ func _run_smoke_tests() -> void:
                 push_error("Высота прыжка не увеличена: " + scene_path)
                 failed += 1
             var boss_health: int = int(boss.get("health"))
-            boss.set("vulnerable", true)
-            var hit_result: Variant = boss.call("take_stomp")
-            if not bool(hit_result) or int(boss.get("health")) != boss_health - 3:
-                push_error("Босс не получает урон: " + scene_path)
+            player.global_position = (boss as Node2D).global_position + Vector2(0.0, -100.0)
+            player.velocity = Vector2(0.0, 120.0)
+            boss.call("_check_stomp_contacts")
+            if int(boss.get("health")) != boss_health - 3 or player.velocity.y >= 0.0:
+                push_error("Прыжок на голову босса не наносит урон или не отскакивает: " + scene_path)
                 failed += 1
 
             get_tree().root.remove_child(instance)
