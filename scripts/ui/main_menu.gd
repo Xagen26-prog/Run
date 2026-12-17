@@ -2,10 +2,13 @@ extends Control
 
 @onready var start_button: Button = $Panel/Content/Start
 @onready var quit_button: Button = $Panel/Content/Quit
+@onready var best_score_label: Label = $Panel/Content/BestScore
 
 func _ready() -> void:
     start_button.pressed.connect(_start)
     quit_button.pressed.connect(_quit)
+    best_score_label.text = "Рекорд: %d" % GameManager.best_score
+    best_score_label.text += "   Достижения: %d" % GameManager.achievements.size()
 
 func _start() -> void:
     GameManager.is_paused = false
