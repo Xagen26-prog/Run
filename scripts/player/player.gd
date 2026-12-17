@@ -31,6 +31,7 @@ const GRAPPLE_SPEED: float = 620.0
 @export var run_speed_multiplier: float = 1.0
 @export var wind_force: float = 0.0
 @export var invert_controls: bool = false
+@export var arena_mode: bool = false
 @export var ice_friction: float = 1.0
 
 @onready var visual: Sprite2D = $Visual
@@ -91,7 +92,9 @@ func _physics_process(delta: float) -> void:
         dash_charges = 2 if GameManager.has_upgrade("double_dash") else 1
         combo = 0
 
-    if knockback_timer > 0.0:
+    if arena_mode:
+        velocity.x = 0.0
+    elif knockback_timer > 0.0:
         knockback_timer = maxf(knockback_timer - delta, 0.0)
         velocity.x = knockback_direction * KNOCKBACK_SPEED
     else:
