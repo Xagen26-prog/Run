@@ -58,4 +58,4 @@ func defeat() -> void:
 
 func _on_body_entered(body: Node2D) -> void:
     if body is RunnerPlayer and alive:
-        (body as RunnerPlayer).take_damage(contact_damage)
+        (body as RunnerPlayer).take_damage(contact_damage, global_position)
