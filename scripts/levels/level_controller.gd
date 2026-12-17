@@ -486,6 +486,12 @@ func _run_spike_trap_cycle(trap: Area2D, shape_node: CollisionShape2D, spikes: P
         rise.tween_property(spikes, "position:y", 0.0, 0.16)
         rise.parallel().tween_property(warning_glow, "color:a", 0.82, 0.12)
         shape_node.set_deferred("disabled", false)
+        # If the player stayed inside during the warning, body_entered may not fire.
+        await get_tree().physics_frame
+        if not is_instance_valid(trap):
+            return
+        if is_instance_valid(player) and trap.overlaps_body(player):
+            player.take_damage(1, trap.global_position)
         await get_tree().create_timer(1.35).timeout
         if not is_instance_valid(trap):
             return
