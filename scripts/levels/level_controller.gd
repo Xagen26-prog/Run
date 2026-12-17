@@ -169,8 +169,8 @@ func _spawn_additional_enemies() -> void:
             continue
         var enemy: Node2D = packed_enemy.instantiate() as Node2D
         add_child(enemy)
-        var enemy_x: float = ENEMY_SPAWN_START + ENEMY_SPAWN_STEP * float(i)
-        var enemy_y: float = 610.0 if i % 3 != 1 else 500.0
+        var enemy_x: float = enemy_positions[i]
+        var enemy_y: float = 610.0 if i % 4 < 2 else 500.0
         enemy.global_position = Vector2(enemy_x, enemy_y)
 
 func _on_boss_defeated() -> void:
