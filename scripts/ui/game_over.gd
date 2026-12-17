@@ -17,6 +17,7 @@ func _ready() -> void:
     leaderboard_label.text = "\n".join(rows)
 
 func _retry() -> void:
+    GameManager.start_run()
     GameManager.is_paused = false
     get_tree().paused = false
     get_tree().change_scene_to_file("res://scenes/Level%d.tscn" % GameManager.current_level)
