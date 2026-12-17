@@ -91,7 +91,7 @@ func _build_level_geometry() -> void:
 
 func _create_solid_box(node_name: String, center: Vector2, dimensions: Vector2, fill_color: Color) -> void:
     var body: StaticBody2D = StaticBody2D.new()
-    body.name = node_name
+    body.name = "%s_%d" % [node_name, get_child_count()]
     body.position = center
     body.collision_layer = 1
     body.collision_mask = 0
