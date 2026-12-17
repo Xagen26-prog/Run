@@ -29,6 +29,7 @@ func _process(_delta: float) -> void:
 
 func _on_boss_defeated() -> void:
     GameManager.add_score(1000)
+    GameManager.complete_level()
     player.can_double_jump = GameManager.has_upgrade("double_jump")
     upgrade_menu.show()
     GameManager.is_paused = true
