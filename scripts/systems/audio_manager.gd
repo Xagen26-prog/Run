@@ -29,6 +29,13 @@ var sfx_phase: float = 0.0
 
 func _ready() -> void:
     process_mode = Node.PROCESS_MODE_ALWAYS
+    var settings: ConfigFile = ConfigFile.new()
+    settings.load("user://run_settings.cfg")
+    var saved_volume: float = float(settings.get_value("audio", "master", 0.8))
+    var master_bus: int = AudioServer.get_bus_index("Master")
+    if master_bus >= 0:
+        AudioServer.set_bus_mute(master_bus, saved_volume <= 0.001)
+        AudioServer.set_bus_volume_db(master_bus, linear_to_db(maxf(saved_volume, 0.001)))
     music_player = AudioStreamPlayer.new()
     music_player.bus = "Master"
     add_child(music_player)
