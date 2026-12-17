@@ -49,4 +49,6 @@ func _continue_after_upgrade() -> void:
         get_tree().change_scene_to_file("res://scenes/Victory.tscn")
 
 func _on_player_died() -> void:
-    get_tree().paused = true
+    GameManager.is_paused = false
+    get_tree().paused = false
+    get_tree().call_deferred("change_scene_to_file", "res://scenes/GameOver.tscn")
