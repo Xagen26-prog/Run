@@ -14,7 +14,7 @@
 [ext_resource type="PackedScene" path="res://scenes/Coin.tscn" id="12"]
 
 [sub_resource type="RectangleShape2D" id="ground_shape"]
-size = Vector2(4200, 100)
+size = Vector2(22000, 100)
 
 [node name="Level4" type="Node2D"]
 script = ExtResource("10")
@@ -29,11 +29,11 @@ size = Vector2(1280, 720)
 color = Color(0.58,0.82,0.96,1)
 
 [node name="Ground" type="StaticBody2D" parent="."]
-position = Vector2(2100, 670)
+position = Vector2(11000, 670)
 collision_layer = 1
 
 [node name="Visual" type="Polygon2D" parent="Ground"]
-polygon = PackedVector2Array(-2100,-50,2100,-50,2100,50,-2100,50)
+polygon = PackedVector2Array(-11000,-50,11000,-50,11000,50,-11000,50)
 color = Color(0.58,0.82,0.96,1)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Ground"]
@@ -43,22 +43,22 @@ shape = SubResource("ground_shape")
 position = Vector2(180, 570)
 
 [node name="FrostWolf" parent="." instance=ExtResource("2")]
-position = Vector2(650, 610)
+position = Vector2(2500, 610)
 
 [node name="IceGolem" parent="." instance=ExtResource("3")]
-position = Vector2(1120, 490)
+position = Vector2(6000, 490)
 
 [node name="SnowOwl" parent="." instance=ExtResource("4")]
-position = Vector2(1590, 610)
+position = Vector2(9500, 610)
 
 [node name="GlacierCrab" parent="." instance=ExtResource("5")]
-position = Vector2(2060, 610)
+position = Vector2(13500, 610)
 
 [node name="FrostTurret" parent="." instance=ExtResource("6")]
-position = Vector2(2530, 610)
+position = Vector2(17000, 610)
 
 [node name="Boss" parent="." instance=ExtResource("7")]
-position = Vector2(3100, 570)
+position = Vector2(20500, 570)
 
 [node name="Camera2D" type="Camera2D" parent="Player"]
 position = Vector2(360, -80)
@@ -70,23 +70,23 @@ position_smoothing_speed = 5.0
 [node name="UpgradeMenu" parent="." instance=ExtResource("9")]
 
 [node name="Checkpoint" parent="." instance=ExtResource("11")]
-position = Vector2(2250, 610)
+position = Vector2(11000, 610)
 
 [node name="Coin1" parent="." instance=ExtResource("12")]
-position = Vector2(420, 510)
+position = Vector2(1000, 510)
 
 [node name="Coin2" parent="." instance=ExtResource("12")]
-position = Vector2(630, 450)
+position = Vector2(1400, 450)
 
 [node name="Coin3" parent="." instance=ExtResource("12")]
-position = Vector2(840, 510)
+position = Vector2(1800, 510)
 
 [node name="Coin4" parent="." instance=ExtResource("12")]
-position = Vector2(1050, 450)
+position = Vector2(5000, 450)
 
 [node name="Coin5" parent="." instance=ExtResource("12")]
-position = Vector2(1260, 510)
+position = Vector2(5400, 510)
 
 [node name="Coin6" parent="." instance=ExtResource("12")]
-position = Vector2(1470, 450)
+position = Vector2(5800, 450)
 
