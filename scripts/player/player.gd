@@ -21,6 +21,11 @@ const KNOCKBACK_SPEED: float = 260.0
 @export var max_health: int = 3
 @export var can_double_jump: bool = false
 @export var can_dash: bool = false
+@export var gravity_multiplier: float = 1.0
+@export var run_speed_multiplier: float = 1.0
+@export var wind_force: float = 0.0
+@export var invert_controls: bool = false
+@export var ice_friction: float = 1.0
 
 @onready var visual: Polygon2D = $Visual
 @onready var hitbox: CollisionShape2D = $CollisionShape2D
@@ -52,7 +57,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
     if not is_on_floor():
-        velocity.y += GRAVITY * delta
+        velocity.y += GRAVITY * gravity_multiplier * delta
     else:
         jumps_used = 0
         combo = 0
@@ -64,7 +69,9 @@ func _physics_process(delta: float) -> void:
         knockback_timer = maxf(knockback_timer - delta, 0.0)
         velocity.x = knockback_direction * KNOCKBACK_SPEED
     else:
-        velocity.x = RUN_SPEED
+        velocity.x = (-RUN_SPEED if invert_controls else RUN_SPEED) * run_speed_multiplier + wind_force
+    if is_on_floor() and ice_friction < 1.0 and knockback_timer <= 0.0:
+        velocity.x = lerpf(velocity.x, RUN_SPEED * run_speed_multiplier + wind_force, ice_friction)
     if dashing:
         dash_timer -= delta
         velocity.x = DASH_SPEED
@@ -133,7 +140,7 @@ func jump() -> void:
     if sliding:
         _end_slide()
     if is_on_floor():
-        velocity.y = JUMP_VELOCITY
+        velocity.y = JUMP_VELOCITY * sqrt(maxf(gravity_multiplier, 0.1))
         jumps_used = 1
     elif can_double_jump and jumps_used < 2:
         velocity.y = DOUBLE_JUMP_VELOCITY
