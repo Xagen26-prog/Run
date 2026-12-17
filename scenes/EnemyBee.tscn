@@ -16,3 +16,29 @@ color = Color(0.95, 0.78, 0.18, 1)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("shape")
+
+[node name="LeftWing" type="Polygon2D" parent="Visual"]
+position = Vector2(-9, -22)
+polygon = PackedVector2Array(-5, -2, -12, -18, -8, -31, 1, -28, 5, -12)
+color = Color(0.7, 0.93, 1, 0.8)
+
+[node name="RightWing" type="Polygon2D" parent="Visual"]
+position = Vector2(9, -22)
+polygon = PackedVector2Array(-1, -12, 2, -28, 11, -31, 14, -18, 5, -2)
+color = Color(0.7, 0.93, 1, 0.8)
+
+[node name="StripeOne" type="Polygon2D" parent="Visual"]
+polygon = PackedVector2Array(-11, -13, -5, -17, -1, -15, -5, 14, -11, 12)
+color = Color(0.25, 0.16, 0.08, 1)
+
+[node name="StripeTwo" type="Polygon2D" parent="Visual"]
+polygon = PackedVector2Array(5, -17, 11, -13, 11, 12, 5, 14, 1, -15)
+color = Color(0.25, 0.16, 0.08, 1)
+
+[node name="Eyes" type="Polygon2D" parent="Visual"]
+polygon = PackedVector2Array(-13, -7, -8, -13, -3, -7, -4, 0, -11, 0, 3, -7, 8, -13, 13, -7, 12, 0, 5, 0)
+color = Color(0.08, 0.12, 0.17, 1)
+
+[node name="Stinger" type="Polygon2D" parent="Visual"]
+polygon = PackedVector2Array(-5, 19, 0, 31, 5, 19)
+color = Color(0.2, 0.14, 0.08, 1)
