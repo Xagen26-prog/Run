@@ -20,16 +20,28 @@ var note_index: int = 0
 var biome_offset: int = 0
 var mix_gain: float = BASE_GAIN
 var target_gain: float = BASE_GAIN
+var sfx_player: AudioStreamPlayer
+var sfx_generator: AudioStreamGenerator
+var sfx_playback: AudioStreamGeneratorPlayback
+var sfx_frequency: float = 440.0
+var sfx_remaining: float = 0.0
+var sfx_phase: float = 0.0
 
 func _ready() -> void:
     process_mode = Node.PROCESS_MODE_ALWAYS
     music_player = AudioStreamPlayer.new()
     music_player.bus = "Master"
     add_child(music_player)
+    sfx_player = AudioStreamPlayer.new()
+    add_child(sfx_player)
 
 func _process(delta: float) -> void:
-    if playback == null:
-        return
+    if playback != null:
+        _fill_music_buffer(delta)
+    if sfx_playback != null:
+        _fill_sfx_buffer()
+
+func _fill_music_buffer(delta: float) -> void:
     note_clock += delta
     if note_clock >= NOTE_SECONDS:
         note_clock = 0.0
@@ -62,3 +74,42 @@ func stop_music() -> void:
     music_player.stop()
     playback = null
     active_track = ""
+
+func play_sfx(effect_name: String) -> void:
+    match effect_name:
+        "jump":
+            sfx_frequency = 520.0
+            sfx_remaining = 0.12
+        "stomp":
+            sfx_frequency = 180.0
+            sfx_remaining = 0.16
+        "coin":
+            sfx_frequency = 880.0
+            sfx_remaining = 0.1
+        "hit":
+            sfx_frequency = 110.0
+            sfx_remaining = 0.2
+        "boss":
+            sfx_frequency = 72.0
+            sfx_remaining = 0.5
+        _:
+            return
+    sfx_generator = AudioStreamGenerator.new()
+    sfx_generator.mix_rate = SAMPLE_RATE
+    sfx_generator.buffer_length = 0.25
+    sfx_player.stream = sfx_generator
+    sfx_player.play()
+    sfx_playback = sfx_player.get_stream_playback() as AudioStreamGeneratorPlayback
+    sfx_phase = 0.0
+
+func _fill_sfx_buffer() -> void:
+    var frames_available: int = sfx_playback.get_frames_available()
+    for frame_index: int in range(frames_available):
+        if sfx_remaining <= 0.0:
+            sfx_playback.push_frame(Vector2.ZERO)
+            continue
+        var envelope: float = minf(sfx_remaining * 12.0, 1.0)
+        var sample: float = sin(sfx_phase * TAU) * envelope * 0.13
+        sfx_phase = fmod(sfx_phase + sfx_frequency / SAMPLE_RATE, 1.0)
+        sfx_remaining -= 1.0 / SAMPLE_RATE
+        sfx_playback.push_frame(Vector2(sample, sample))
