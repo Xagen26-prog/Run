@@ -79,7 +79,7 @@ const SCENE_PATHS: Array[String] = [
 ]
 
 func _ready() -> void:
-    _run_smoke_tests()
+    call_deferred("_run_smoke_tests")
 
 func _run_smoke_tests() -> void:
     var failed: int = 0
@@ -99,6 +99,8 @@ func _run_smoke_tests() -> void:
             var level_number: int = int(scene_path.get_file().trim_prefix("Level").trim_suffix(".tscn"))
             game_manager.set("current_level", level_number)
             get_tree().root.add_child(instance)
+            await get_tree().process_frame
+            await get_tree().process_frame
             if instance.get_node_or_null("Player") == null:
                 push_error("В уровне нет Player: " + scene_path)
                 failed += 1
@@ -149,6 +151,7 @@ func _run_smoke_tests() -> void:
 
             get_tree().root.remove_child(instance)
             instance.free()
+            await get_tree().process_frame
         else:
             instance.free()
     if failed > 0:
