@@ -13,6 +13,8 @@ const DASH_DURATION: float = 0.18
 const SLIDE_DURATION: float = 0.48
 const INVULNERABLE_TIME: float = 1.5
 const SWIPE_THRESHOLD: float = 55.0
+const KNOCKBACK_DURATION: float = 0.22
+const KNOCKBACK_SPEED: float = 260.0
 
 @export var max_health: int = 3
 @export var can_double_jump: bool = false
@@ -31,9 +33,13 @@ var slide_timer: float = 0.0
 var touch_start: Vector2 = Vector2.ZERO
 var touch_active: bool = false
 var combo: int = 0
+var knockback_timer: float = 0.0
+var knockback_direction: float = -1.0
 
 func _ready() -> void:
     health = max_health
+    can_double_jump = GameManager.has_upgrade("double_jump")
+    can_dash = GameManager.has_upgrade("dash")
     add_to_group("player")
 
 func _physics_process(delta: float) -> void:
@@ -42,7 +48,11 @@ func _physics_process(delta: float) -> void:
     else:
         jumps_used = 0
         combo = 0
-    velocity.x = RUN_SPEED
+    if knockback_timer > 0.0:
+        knockback_timer = maxf(knockback_timer - delta, 0.0)
+        velocity.x = knockback_direction * KNOCKBACK_SPEED
+    else:
+        velocity.x = RUN_SPEED
     if dashing:
         dash_timer -= delta
         velocity.x = DASH_SPEED
@@ -58,8 +68,9 @@ func _physics_process(delta: float) -> void:
         start_slide()
     if Input.is_action_just_pressed("dash"):
         start_dash()
+    var impact_velocity_y: float = velocity.y
     move_and_slide()
-    _process_contacts()
+    _process_contacts(impact_velocity_y)
     if global_position.y > 1100.0:
         take_damage(max_health)
 
@@ -86,13 +97,13 @@ func _unhandled_input(event: InputEvent) -> void:
 func _try_jump() -> void:
     jump()
 
-func _process_contacts() -> void:
+func _process_contacts(impact_velocity_y: float) -> void:
     for index: int in range(get_slide_collision_count()):
         var collision: KinematicCollision2D = get_slide_collision(index)
         var target: Object = collision.get_collider()
         if target is BaseEnemy:
             var enemy: BaseEnemy = target as BaseEnemy
-            if velocity.y > 0.0 and global_position.y < enemy.global_position.y:
+            if impact_velocity_y > 0.0 and global_position.y < enemy.global_position.y:
                 enemy.receive_stomp()
                 stomp_bounce()
             else:
@@ -100,7 +111,7 @@ func _process_contacts() -> void:
                 take_damage(enemy.contact_damage)
         elif target is BaseBoss:
             var boss: BaseBoss = target as BaseBoss
-            if velocity.y > 0.0 and global_position.y < boss.global_position.y:
+            if impact_velocity_y > 0.0 and global_position.y < boss.global_position.y:
                 boss.take_stomp()
                 stomp_bounce()
             else:
@@ -143,7 +154,9 @@ func take_damage(amount: int) -> void:
     health = maxi(health - amount, 0)
     health_changed.emit(health)
     GameManager.damage_player(amount)
-    velocity = Vector2(-220.0, -320.0)
+    knockback_direction = -1.0
+    knockback_timer = KNOCKBACK_DURATION
+    velocity.y = -320.0
     invulnerable = true
     var timer: SceneTreeTimer = get_tree().create_timer(INVULNERABLE_TIME)
     timer.timeout.connect(_clear_invulnerability)
