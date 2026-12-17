@@ -31,6 +31,7 @@ func _ready() -> void:
     if not bosses.is_empty() and bosses[0] is BaseBoss:
         var boss: BaseBoss = bosses[0] as BaseBoss
         boss.health_changed.connect(_update_boss_health)
+        boss.attack_telegraphed.connect(_on_boss_attack)
         boss_label.text = boss.boss_name
         boss_bar.max_value = boss.max_health
         _update_boss_health(boss.health, boss.max_health)
@@ -43,6 +44,9 @@ func _update_score(value: int) -> void:
 
 func _update_coins(value: int) -> void:
     coins_label.text = "Монеты: %d" % value
+
+func _on_boss_attack(attack_name: String) -> void:
+    boss_label.text = "БОСС — " + attack_name
 
 func _update_boss_health(current: int, maximum: int) -> void:
     boss_label.show()
