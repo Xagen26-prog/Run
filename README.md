@@ -45,7 +45,7 @@ Workflow: `.github/workflows/build_android.yml`.
 - `ANDROID_KEYSTORE_BASE64`
 - `ANDROID_KEYSTORE_PASSWORD`
 - `ANDROID_KEY_ALIAS`
-- `ANDROID_KEY_PASSWORD`
+- `ANDROID_KEY_PASSWORD` (optional; defaults to the keystore password)
 
 Без release secrets workflow не сможет подписать production APK. Debug APK подписывается отдельным CI debug-keystore.
 
