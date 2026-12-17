@@ -29,6 +29,7 @@ const KNOCKBACK_SPEED: float = 260.0
 
 @onready var visual: Polygon2D = $Visual
 @onready var hitbox: CollisionShape2D = $CollisionShape2D
+@onready var camera: Camera2D = $Camera2D
 
 var health: int = 3
 var jumps_used: int = 0
@@ -43,6 +44,7 @@ var combo: int = 0
 var knockback_timer: float = 0.0
 var knockback_direction: float = -1.0
 var shield_active: bool = false
+var flash_clock: float = 0.0
 var knockback_timer: float = 0.0
 var knockback_direction: float = -1.0
 
@@ -77,6 +79,9 @@ func _physics_process(delta: float) -> void:
         velocity.x = DASH_SPEED
         if dash_timer <= 0.0:
             dashing = false
+    if invulnerable:
+        flash_clock += delta
+        visual.modulate.a = 0.35 if int(flash_clock * 12.0) % 2 == 0 else 1.0
     if sliding:
         slide_timer -= delta
         if slide_timer <= 0.0:
@@ -174,6 +179,11 @@ func take_damage(amount: int) -> void:
         shield_active = false
         return
     health = maxi(health - amount, 0)
+    if OS.has_feature("android"):
+        Input.vibrate_handheld(90)
+    camera.offset = Vector2(8.0, 0.0)
+    var shake_tween: Tween = create_tween()
+    shake_tween.tween_property(camera, "offset", Vector2.ZERO, 0.18)
     health_changed.emit(health)
     GameManager.damage_player(amount)
     knockback_direction = -1.0
@@ -187,6 +197,8 @@ func take_damage(amount: int) -> void:
 
 func _clear_invulnerability() -> void:
     invulnerable = false
+    visual.modulate = Color.WHITE
+    flash_clock = 0.0
 
 func stomp_bounce() -> void:
     velocity.y = JUMP_VELOCITY * 0.72
