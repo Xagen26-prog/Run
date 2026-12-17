@@ -114,6 +114,11 @@ func _run_smoke_tests() -> void:
             var ground_segments: int = 0
             var air_platforms: int = 0
             var stone_blocks: int = 0
+            var spike_traps: int = 0
+            var moving_platforms: int = 0
+            var spring_pads: int = 0
+            var crumble_platforms: int = 0
+            var level_enemy_count: int = 0
             for child: Node in instance.get_children():
                 if child.name.begins_with("GroundSegment"):
                     ground_segments += 1
@@ -121,11 +126,24 @@ func _run_smoke_tests() -> void:
                     air_platforms += 1
                 elif child.name.begins_with("StoneBlock"):
                     stone_blocks += 1
+                elif child.name.begins_with("SpikeTrap"):
+                    spike_traps += 1
+                elif child.name.begins_with("MovingPlatform"):
+                    moving_platforms += 1
+                elif child.name.begins_with("SpringPad"):
+                    spring_pads += 1
+                elif child.name.begins_with("CrumblePlatform"):
+                    crumble_platforms += 1
+                if child.is_in_group("enemies"):
+                    level_enemy_count += 1
             if ground_segments < 6 or air_platforms < 16 or stone_blocks < 12:
                 push_error("Не хватает геометрии уровня: " + scene_path)
                 failed += 1
-            if get_tree().get_nodes_in_group("enemies").size() < 25:
-                push_error("На уровне недостаточно врагов: " + scene_path)
+            if spike_traps < 5 or moving_platforms < 5 or spring_pads < 5 or crumble_platforms < 5:
+                push_error("Не хватает игровых препятствий или способов их преодоления: " + scene_path)
+                failed += 1
+            if level_enemy_count < 5 or level_enemy_count > 7:
+                push_error("Неверное количество врагов для темпа уровня: " + scene_path)
                 failed += 1
 
             var player: Node2D = instance.get_node("Player") as Node2D
