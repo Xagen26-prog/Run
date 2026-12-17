@@ -27,4 +27,5 @@ func _process(delta: float) -> void:
 func _on_body_entered(body: Node2D) -> void:
     if body is RunnerPlayer:
         GameManager.add_coin(coin_value)
+        AudioManager.play_sfx("coin")
         queue_free()
