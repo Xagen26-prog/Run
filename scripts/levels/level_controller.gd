@@ -106,6 +106,26 @@ func _build_ambient_decorations() -> void:
             pebble.color = _block_color().lightened(0.12)
             cluster.add_child(pebble)
 
+        for sparkle_index: int in range(2):
+            var sparkle: Polygon2D = Polygon2D.new()
+            sparkle.name = "AmbientSparkle_%d" % sparkle_index
+            var sparkle_x: float = -42.0 + float(sparkle_index) * 84.0
+            var sparkle_y: float = -height * (0.45 + float(sparkle_index) * 0.18)
+            sparkle.position = Vector2(sparkle_x, sparkle_y)
+            sparkle.polygon = PackedVector2Array([
+                Vector2(0,-5),Vector2(2,-1),Vector2(5,0),
+                Vector2(2,1),Vector2(0,5),Vector2(-2,1),
+                Vector2(-5,0),Vector2(-2,-1)
+            ])
+            sparkle.color = Color(0.82, 0.96, 1.0, 0.72) if crystal_biome else Color(1.0, 0.9, 0.62, 0.66)
+            cluster.add_child(sparkle)
+            var sparkle_tween: Tween = create_tween()
+            sparkle_tween.set_loops()
+            sparkle_tween.set_trans(Tween.TRANS_SINE)
+            sparkle_tween.set_ease(Tween.EASE_IN_OUT)
+            sparkle_tween.tween_property(sparkle, "modulate:a", 0.18, 0.9 + float(sparkle_index) * 0.25)
+            sparkle_tween.tween_property(sparkle, "modulate:a", 0.9, 0.9 + float(sparkle_index) * 0.25)
+
 func _build_level_geometry() -> void:
     var old_ground: Node = get_node_or_null("Ground")
     if old_ground != null:
