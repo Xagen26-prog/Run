@@ -286,29 +286,37 @@ func _build_level_geometry() -> void:
     if cursor < LEVEL_LENGTH:
         _create_solid_box("GroundSegment", Vector2((cursor + LEVEL_LENGTH) * 0.5, FLOOR_Y), Vector2(LEVEL_LENGTH - cursor, 100.0), _ground_color())
 
-    var platform_x: Array[float] = [1250.0, 2050.0, 2700.0, 4100.0, 4850.0, 5850.0, 7550.0, 8350.0, 9700.0, 11200.0, 12000.0, 13200.0, 14700.0, 15500.0, 16600.0, 18100.0]
+    # Каждый участок строится как читаемая связка: подход, препятствие,
+    # способ преодоления и безопасная площадка после него.
+    var platform_x: Array[float] = [1180.0, 2050.0, 2680.0, 4150.0, 4900.0, 5850.0, 7480.0, 8320.0, 9700.0, 11150.0, 11950.0, 13250.0, 14650.0, 15450.0, 16650.0, 18150.0]
     for i: int in range(platform_x.size()):
         var x: float = platform_x[i] + shift * (1.0 if i % 2 == 0 else -1.0)
         var y: float = 505.0 if i % 3 == 0 else 525.0
         _create_solid_box("AirPlatform", Vector2(x, y), Vector2(190.0, 24.0), _platform_color())
 
-    var block_x: Array[float] = [2850.0, 3850.0, 5350.0, 7900.0, 9350.0, 10850.0, 12150.0, 13200.0, 14900.0, 16400.0, 17700.0, 18600.0]
+    # Каменные блоки стоят на свободных участках, а не поверх ловушек/пружин.
+    var block_x: Array[float] = [2850.0, 4550.0, 5350.0, 7900.0, 9350.0, 10850.0, 12600.0, 14200.0, 16400.0, 17700.0]
     for i: int in range(block_x.size()):
         var x: float = block_x[i] + shift * (1.0 if i % 2 == 0 else -1.0)
         var block_height: float = 72.0 if i % 2 == 0 else 104.0
         _create_solid_box("StoneBlock", Vector2(x, FLOOR_Y - 50.0 - block_height * 0.5), Vector2(58.0, block_height), _block_color())
 
+    # Пружины размещены непосредственно перед провалами и дают импульс для перелёта.
     for spring_x: float in [3150.0, 6600.0, 10000.0, 13550.0, 16950.0]:
         _create_spring_pad(spring_x + shift * 0.5)
 
-    for i: int in range(6):
-        var moving_x: float = [2350.0, 4450.0, 7750.0, 11450.0, 14950.0, 18050.0][i]
-        _create_moving_platform(moving_x + shift * (1.0 if i % 2 == 0 else -1.0), 470.0 if i % 2 == 0 else 445.0, 78.0 + float(i % 3) * 12.0)
-    for crumble_x: float in [2950.0, 6250.0, 9550.0, 13050.0, 16650.0]:
+    # Подвижные платформы работают как мосты над разрывами, а не как декор в стороне.
+    var moving_positions: Array[float] = [3385.0, 6835.0, 10235.0, 13795.0, 17205.0]
+    for i: int in range(moving_positions.size()):
+        _create_moving_platform(moving_positions[i] + shift * (1.0 if i % 2 == 0 else -1.0), 475.0, 66.0 + float(i % 3) * 8.0)
+
+    # Крошащиеся платформы — необязательные короткие пути над безопасным полом.
+    for crumble_x: float in [2450.0, 5900.0, 9300.0, 12800.0, 16300.0]:
         _create_crumble_platform(crumble_x + shift * 0.3, 465.0)
 
-    for trap_x: float in [1550.0, 5550.0, 9100.0, 12050.0, 15850.0, 18450.0]:
-        _create_spike_trap(trap_x + shift * 0.25)
+    # Ловушки находятся после участков обучения/прыжков, с запасом для реакции.
+    for trap_x: float in [2250.0, 5050.0, 8650.0, 11900.0, 15150.0, 18150.0]:
+        _create_spike_trap(trap_x + shift * 0.18)
 
     var secret_scene: PackedScene = preload("res://scenes/SecretCoinZone.tscn")
     for secret_x: float in [2500.0, 7350.0, 10950.0, 15050.0, 17850.0]:
@@ -677,41 +685,35 @@ func _block_color() -> Color:
     return _ground_color().darkened(0.12)
 
 func _spawn_additional_enemies() -> void:
-    var enemy_paths: Array[String] = []
-    match clampi(GameManager.current_level, 1, 10):
-        1:
-            enemy_paths = ["res://scenes/EnemySlime.tscn", "res://scenes/EnemyBeetle.tscn", "res://scenes/EnemyBee.tscn", "res://scenes/EnemySpikeTurtle.tscn", "res://scenes/EnemyPlant.tscn"]
-        2:
-            enemy_paths = ["res://scenes/enemies/SandScorpion.tscn", "res://scenes/enemies/DuneMimic.tscn", "res://scenes/enemies/DustMoth.tscn", "res://scenes/enemies/SandShark.tscn", "res://scenes/enemies/CactusTurret.tscn"]
-        3:
-            enemy_paths = ["res://scenes/enemies/CaveBat.tscn", "res://scenes/enemies/CrystalCrawler.tscn", "res://scenes/enemies/StoneSentinel.tscn", "res://scenes/enemies/CaveWisp.tscn", "res://scenes/enemies/StalactiteBug.tscn"]
-        4:
-            enemy_paths = ["res://scenes/enemies/FrostWolf.tscn", "res://scenes/enemies/IceGolem.tscn", "res://scenes/enemies/SnowOwl.tscn", "res://scenes/enemies/GlacierCrab.tscn", "res://scenes/enemies/FrostTurret.tscn"]
-        5:
-            enemy_paths = ["res://scenes/enemies/FireSlime.tscn", "res://scenes/enemies/MagmaGolem.tscn", "res://scenes/enemies/LavaBat.tscn", "res://scenes/enemies/AshPhantom.tscn", "res://scenes/enemies/FireTurret.tscn"]
-        6:
-            enemy_paths = ["res://scenes/enemies/GearGuard.tscn", "res://scenes/enemies/BladeHound.tscn", "res://scenes/enemies/ClockworkBee.tscn", "res://scenes/enemies/TrapMimic.tscn", "res://scenes/enemies/IronSentinel.tscn"]
-        7:
-            enemy_paths = ["res://scenes/enemies/AbyssEel.tscn", "res://scenes/enemies/CoralCrawler.tscn", "res://scenes/enemies/PufferFish.tscn", "res://scenes/enemies/ReefJelly.tscn", "res://scenes/enemies/InkTurret.tscn"]
-        8:
-            enemy_paths = ["res://scenes/enemies/CloudRay.tscn", "res://scenes/enemies/WindSprite.tscn", "res://scenes/enemies/StormHawk.tscn", "res://scenes/enemies/SkyGolem.tscn", "res://scenes/enemies/GustTurret.tscn"]
-        9:
-            enemy_paths = ["res://scenes/enemies/GlitchBug.tscn", "res://scenes/enemies/PixelSlime.tscn", "res://scenes/enemies/DataWraith.tscn", "res://scenes/enemies/PortalMimic.tscn", "res://scenes/enemies/VirusDrone.tscn"]
-        10:
-            enemy_paths = ["res://scenes/enemies/UFO.tscn", "res://scenes/enemies/SpaceJelly.tscn", "res://scenes/enemies/AsteroidCrab.tscn", "res://scenes/enemies/GravityOrb.tscn", "res://scenes/enemies/LaserDrone.tscn"]
+    # Враги уже заданы в Level1..Level10 как уникальные существа биома.
+    # Не создаём поверх них ещё 22 случайных копии: переупорядочиваем готовых
+    # врагов по ритму уровня и сохраняем исходную высоту летающих противников.
+    var enemies: Array[Node] = get_tree().get_nodes_in_group("enemies")
+    enemies = enemies.filter(func(enemy: Node) -> bool:
+        return enemy.get_parent() == self and enemy is Node2D
+    )
+    enemies.sort_custom(func(a: Node, b: Node) -> bool:
+        return (a as Node2D).position.x < (b as Node2D).position.x
+    )
 
-    var enemy_positions: Array[float] = [900.0, 1800.0, 2600.0, 3050.0, 3800.0, 4650.0, 5550.0, 6350.0, 7200.0, 8100.0, 9000.0, 9850.0, 10750.0, 11700.0, 12600.0, 13000.0, 14350.0, 15200.0, 16100.0, 16900.0, 17750.0, 18600.0]
-    for i: int in range(enemy_positions.size()):
-        var enemy_path: String = enemy_paths[i % enemy_paths.size()]
-        var packed_enemy: PackedScene = load(enemy_path) as PackedScene
-        if packed_enemy == null:
-            push_warning("Не удалось загрузить врага: " + enemy_path)
-            continue
-        var enemy: Node2D = packed_enemy.instantiate() as Node2D
-        add_child(enemy)
-        var enemy_x: float = enemy_positions[i]
-        var enemy_y: float = 610.0 if i % 4 < 2 else 500.0
-        enemy.global_position = Vector2(enemy_x, enemy_y)
+    var encounter_x: Array[float] = [1350.0, 4650.0, 7900.0, 11650.0, 15100.0, 17650.0, 18700.0]
+    var count: int = mini(enemies.size(), encounter_x.size())
+    for i: int in range(count):
+        var enemy: Node2D = enemies[i] as Node2D
+        var spawn_y: float = 485.0 if enemy.position.y < 555.0 else 610.0
+        var x: float = encounter_x[i]
+        # Не ставим наземного врага на саму ловушку/пружину или внутрь разрыва.
+        if x > 3300.0 and x < 3470.0:
+            x = 3650.0
+        if x > 6750.0 and x < 6940.0:
+            x = 7100.0
+        if x > 10150.0 and x < 10340.0:
+            x = 10500.0
+        if x > 13700.0 and x < 13890.0:
+            x = 14050.0
+        if x > 17100.0 and x < 17300.0:
+            x = 17450.0
+        enemy.global_position = Vector2(x, spawn_y)
 
 func _on_boss_defeated() -> void:
     GameManager.add_score(1000)
