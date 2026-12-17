@@ -6,6 +6,7 @@ const FINISH_X: float = 3650.0
 
 @onready var player: RunnerPlayer = $Player
 @onready var boss: BaseBoss = $Boss
+@onready var upgrade_menu: UpgradeMenu = $UpgradeMenu
 
 var boss_started: bool = false
 
@@ -15,6 +16,9 @@ func _ready() -> void:
     boss.visible = false
     boss.collision_layer = 0
     boss.set_physics_process(false)
+    upgrade_menu.hide()
+    upgrade_menu.process_mode = Node.PROCESS_MODE_ALWAYS
+    upgrade_menu.continue_pressed.connect(_continue_after_upgrade)
 
 func _process(_delta: float) -> void:
     if not boss_started and player.global_position.x >= BOSS_TRIGGER_X:
@@ -25,6 +29,15 @@ func _process(_delta: float) -> void:
 
 func _on_boss_defeated() -> void:
     GameManager.add_score(1000)
+    player.can_double_jump = GameManager.has_upgrade("double_jump")
+    upgrade_menu.show()
+    GameManager.is_paused = true
+    get_tree().paused = true
+
+func _continue_after_upgrade() -> void:
+    GameManager.is_paused = false
+    get_tree().paused = false
+    upgrade_menu.hide()
 
 func _on_player_died() -> void:
     get_tree().paused = true
