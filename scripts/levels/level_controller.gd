@@ -703,6 +703,10 @@ func _spawn_additional_enemies() -> void:
     )
 
     var encounter_x: Array[float] = [1350.0, 3900.0, 7350.0, 11000.0, 14500.0, 17450.0, 18700.0]
+    if level_enemies.size() <= 5:
+        # Биомы с пятью уникальными врагами распределяют их по всей длине,
+        # включая финальный участок перед ареной босса.
+        encounter_x = [1350.0, 4650.0, 8200.0, 13000.0, 17450.0]
     var count: int = mini(level_enemies.size(), encounter_x.size())
     for i: int in range(count):
         var enemy: Node2D = level_enemies[i]
