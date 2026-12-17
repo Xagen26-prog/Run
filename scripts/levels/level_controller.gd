@@ -170,7 +170,7 @@ func _spawn_additional_enemies() -> void:
         10:
             enemy_paths = ["res://scenes/enemies/UFO.tscn", "res://scenes/enemies/SpaceJelly.tscn", "res://scenes/enemies/AsteroidCrab.tscn", "res://scenes/enemies/GravityOrb.tscn", "res://scenes/enemies/LaserDrone.tscn"]
 
-    var enemy_positions: Array[float] = [900.0, 1800.0, 2600.0, 3050.0, 3800.0, 4650.0, 5550.0, 6350.0, 7200.0, 8100.0, 9000.0, 9850.0, 10750.0, 11700.0, 12600.0, 13500.0, 14350.0, 15200.0, 16100.0, 16900.0, 17750.0, 18600.0]
+    var enemy_positions: Array[float] = [900.0, 1800.0, 2600.0, 3050.0, 3800.0, 4650.0, 5550.0, 6350.0, 7200.0, 8100.0, 9000.0, 9850.0, 10750.0, 11700.0, 12600.0, 13000.0, 14350.0, 15200.0, 16100.0, 16900.0, 17750.0, 18600.0]
     for i: int in range(enemy_positions.size()):
         var enemy_path: String = enemy_paths[i % enemy_paths.size()]
         var packed_enemy: PackedScene = load(enemy_path) as PackedScene
