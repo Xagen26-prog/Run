@@ -36,7 +36,6 @@ func take_stomp() -> void:
         if health <= 0:
             alive = false
             defeated.emit()
-            GameManager.complete_level()
             queue_free()
 
 func open_weakness(duration: float = 1.0) -> void:
