@@ -94,6 +94,10 @@ text = "ПАУЗА"
 layout_mode = 2
 text = "Продолжить"
 
+[node name="Settings" type="Button" parent="PausePanel/Panel/Content"]
+layout_mode = 2
+text = "Настройки"
+
 [node name="Menu" type="Button" parent="PausePanel/Panel/Content"]
 layout_mode = 2
 text = "Главное меню"
