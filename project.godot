@@ -5,7 +5,7 @@ config_version=5
 config/name="Run"
 config/icon="res://assets/sprites/player.svg"
 run/main_scene="res://scenes/Splash.tscn"
-config/features=PackedStringArray("4.3", "GL Compatibility")
+config/features=PackedStringArray("4.7", "GL Compatibility")
 config/description="2D auto-runner для Android"
 
 [display]
