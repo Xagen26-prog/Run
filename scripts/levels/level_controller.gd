@@ -92,6 +92,39 @@ func _build_level_geometry() -> void:
     for spring_x: float in [3150.0, 6600.0, 10000.0, 13550.0, 16950.0]:
         _create_spring_pad(spring_x + shift * 0.5)
 
+    for i: int in range(6):
+        var moving_x: float = [2350.0, 4450.0, 7750.0, 11450.0, 14950.0, 18050.0][i]
+        _create_moving_platform(moving_x + shift * (1.0 if i % 2 == 0 else -1.0), 470.0 if i % 2 == 0 else 445.0, 78.0 + float(i % 3) * 12.0)
+
+
+
+func _create_moving_platform(x: float, y: float, travel: float) -> void:
+    var platform: AnimatableBody2D = AnimatableBody2D.new()
+    platform.name = "MovingPlatform_%d" % int(x)
+    platform.position = Vector2(x, y)
+    platform.collision_layer = 1
+    platform.collision_mask = 0
+    platform.sync_to_physics = true
+    add_child(platform)
+    var collision_shape: CollisionShape2D = CollisionShape2D.new()
+    var rectangle: RectangleShape2D = RectangleShape2D.new()
+    rectangle.size = Vector2(150.0, 22.0)
+    collision_shape.shape = rectangle
+    platform.add_child(collision_shape)
+    var body_visual: Polygon2D = Polygon2D.new()
+    body_visual.polygon = PackedVector2Array([Vector2(-75, -11), Vector2(75, -11), Vector2(68, 11), Vector2(-68, 11)])
+    body_visual.color = _platform_color().lightened(0.12)
+    platform.add_child(body_visual)
+    var top_glow: Polygon2D = Polygon2D.new()
+    top_glow.polygon = PackedVector2Array([Vector2(-68, -9), Vector2(68, -9), Vector2(58, -4), Vector2(-58, -4)])
+    top_glow.color = Color(0.65, 0.95, 1.0, 0.85)
+    platform.add_child(top_glow)
+    var tween: Tween = create_tween()
+    tween.set_loops()
+    tween.set_trans(Tween.TRANS_SINE)
+    tween.set_ease(Tween.EASE_IN_OUT)
+    tween.tween_property(platform, "position:y", y - travel, 1.65)
+    tween.tween_property(platform, "position:y", y, 1.65)
 
 func _create_spring_pad(x: float) -> void:
     var spring: Area2D = Area2D.new()
