@@ -91,6 +91,34 @@ func _build_boss_visuals() -> void:
     chest_core.color = Color(0.65, 0.94, 1.0, 0.82)
     face.add_child(chest_core)
 
+    var shoulder_left: Polygon2D = Polygon2D.new()
+    shoulder_left.name = "LeftShoulderArmor"
+    shoulder_left.polygon = PackedVector2Array([Vector2(-44,-5),Vector2(-67,-19),Vector2(-78,-4),Vector2(-67,15),Vector2(-45,12)])
+    shoulder_left.color = boss_base_color.darkened(0.18)
+    face.add_child(shoulder_left)
+
+    var shoulder_right: Polygon2D = Polygon2D.new()
+    shoulder_right.name = "RightShoulderArmor"
+    shoulder_right.polygon = PackedVector2Array([Vector2(44,-5),Vector2(67,-19),Vector2(78,-4),Vector2(67,15),Vector2(45,12)])
+    shoulder_right.color = boss_base_color.darkened(0.18)
+    face.add_child(shoulder_right)
+
+    var core_ring: Polygon2D = Polygon2D.new()
+    core_ring.name = "CoreRing"
+    var ring_points: PackedVector2Array = PackedVector2Array()
+    for ring_index: int in range(32):
+        var ring_angle: float = TAU * float(ring_index) / 32.0
+        ring_points.append(Vector2(cos(ring_angle) * 25.0, 17.0 + sin(ring_angle) * 25.0))
+    core_ring.polygon = ring_points
+    core_ring.color = Color(0.72, 0.96, 1.0, 0.35)
+    face.add_child(core_ring)
+
+    var forehead_gem: Polygon2D = Polygon2D.new()
+    forehead_gem.name = "ForeheadGem"
+    forehead_gem.polygon = PackedVector2Array([Vector2(0,-78),Vector2(11,-65),Vector2(0,-51),Vector2(-11,-65)])
+    forehead_gem.color = Color(0.8, 0.96, 1.0, 0.95)
+    face.add_child(forehead_gem)
+
 func _physics_process(delta: float) -> void:
     hit_cooldown = maxf(hit_cooldown - delta, 0.0)
     if not alive:
