@@ -465,8 +465,9 @@ func _create_solid_box(node_name: String, center: Vector2, dimensions: Vector2, 
                 Vector2(facet_x + dimensions.x * 0.19, dimensions.y * 0.5 - 17.0),
                 Vector2(facet_x - dimensions.x * 0.05, dimensions.y * 0.5 - 20.0)
             ])
-            facet.color = fill_color.lightened(0.13)
-            facet.color.a = 0.48
+            var facet_color: Color = fill_color.lightened(0.13)
+            facet_color.a = 0.48
+            facet.color = facet_color
             body.add_child(facet)
         for rivet_x: float in [-dimensions.x * 0.5 + 13.0, dimensions.x * 0.5 - 13.0]:
             var rivet: Polygon2D = Polygon2D.new()
