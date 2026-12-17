@@ -2,6 +2,7 @@ extends BaseBoss
 class_name BiomeBoss
 
 const HAZARD_SCENE: PackedScene = preload("res://scenes/BossHazard.tscn")
+const BOSS_NAMES: Array[String] = ["Песчаный червь", "Пещерный голем", "Ледяная королева", "Титан магмы", "Заводной рыцарь", "Кракен", "Штормовой орёл", "Ядро вируса", "Космический император"]
 
 enum Archetype { SAND, CAVE, ICE, MAGMA, CLOCKWORK, KRAKEN, STORM, VIRUS, COSMIC }
 @export var archetype: Archetype = Archetype.SAND
@@ -14,6 +15,7 @@ signal arena_hazard_requested(kind: String, origin: Vector2)
 
 func _ready() -> void:
     max_health = 18
+    boss_name = BOSS_NAMES[archetype]
     attack_interval = 1.65
     super._ready()
     arena_hazard_requested.connect(_spawn_hazard)
