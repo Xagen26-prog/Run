@@ -65,6 +65,8 @@ var jump_buffer_timer: float = 0.0
 var coyote_timer: float = 0.0
 var obstacle_hop_cooldown: float = 0.0
 var character_aura: Polygon2D
+var landing_squash: float = 0.0
+var was_on_floor: bool = false
 
 func _ready() -> void:
     if GameManager.has_upgrade("heart"):
@@ -93,7 +95,7 @@ func _build_character_aura() -> void:
         var angle: float = TAU * float(i) / 32.0
         points.append(Vector2(cos(angle) * 38.0, sin(angle) * 48.0))
     character_aura.polygon = points
-    character_aura.color = Color(0.18, 0.78, 1.0, 0.5)
+    character_aura.color = Color(0.78, 0.42, 1.0, 0.42)
     add_child(character_aura)
     var inner_glow: Polygon2D = Polygon2D.new()
     inner_glow.name = "AuraCore"
@@ -103,7 +105,7 @@ func _build_character_aura() -> void:
         var angle: float = TAU * float(i) / 24.0
         inner_points.append(Vector2(cos(angle) * 30.0, sin(angle) * 39.0))
     inner_glow.polygon = inner_points
-    inner_glow.color = Color(0.24, 0.86, 1.0, 0.16)
+    inner_glow.color = Color(1.0, 0.62, 0.86, 0.2)
     add_child(inner_glow)
 
 func _exit_tree() -> void:
@@ -112,21 +114,28 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
     animation_clock += delta
+    var grounded: bool = is_on_floor()
+    if grounded and not was_on_floor:
+        landing_squash = 1.0
+    was_on_floor = grounded
+    landing_squash = move_toward(landing_squash, 0.0, delta * 4.8)
     if is_instance_valid(character_aura):
-        var aura_pulse: float = 1.0 + sin(animation_clock * 4.2) * 0.045
+        var aura_pulse: float = 1.0 + sin(animation_clock * 4.2) * 0.055
         character_aura.scale = Vector2(aura_pulse, aura_pulse)
-        character_aura.modulate.a = 0.52 + sin(animation_clock * 3.1) * 0.12
+        character_aura.modulate.a = 0.46 + sin(animation_clock * 3.1) * 0.14
     if sliding:
         return
-    if not is_on_floor():
+    if not grounded:
         visual.position.y = -2.0
         visual.rotation = lerpf(visual.rotation, -0.07 if velocity.x >= 0.0 else 0.07, minf(delta * 8.0, 1.0))
         visual.scale = visual.scale.lerp(Vector2(0.72, 0.76), minf(delta * 10.0, 1.0))
         return
     var run_wave: float = sin(animation_clock * 15.0)
-    visual.position.y = -absf(run_wave) * 2.4
+    visual.position.y = -absf(run_wave) * 2.4 + landing_squash * 1.5
     visual.rotation = run_wave * 0.025
-    visual.scale = Vector2(0.72 + run_wave * 0.014, 0.72 - run_wave * 0.014)
+    var squash_x: float = landing_squash * 0.055
+    var squash_y: float = landing_squash * 0.075
+    visual.scale = Vector2(0.72 + run_wave * 0.014 + squash_x, 0.72 - run_wave * 0.014 - squash_y)
 
 func _physics_process(delta: float) -> void:
     if slow_motion_active:
