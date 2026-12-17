@@ -11,6 +11,8 @@ const DEATH_BURST_SCENE: PackedScene = preload("res://scenes/DeathBurst.tscn")
 @export var contact_damage: int = 1
 @export var points: int = 100
 @export var patrol_distance: float = 100.0
+@export var hit_stun_duration: float = 0.18
+@export var hit_recoil_speed: float = 150.0
 
 @onready var visual: Node2D = $Visual
 
@@ -18,6 +20,8 @@ var spawn_x: float
 var direction: float = -1.0
 var alive: bool = true
 var visual_clock: float = 0.0
+var hit_stun_timer: float = 0.0
+var hit_flash_timer: float = 0.0
 
 func _ready() -> void:
     spawn_x = global_position.x
@@ -27,8 +31,10 @@ func _ready() -> void:
 func _process(delta: float) -> void:
     visual_clock += delta
     if alive and is_instance_valid(visual):
+        hit_flash_timer = maxf(hit_flash_timer - delta, 0.0)
+        visual.modulate = Color(1.0, 0.42, 0.34, 1.0) if hit_flash_timer > 0.0 else Color.WHITE
         visual.rotation = sin(visual_clock * 5.0 + spawn_x * 0.01) * 0.035
-        if is_on_floor():
+        if is_on_floor() and hit_stun_timer <= 0.0:
             visual.scale.y = 1.0 + absf(sin(visual_clock * 7.0)) * 0.035
 
 func _add_visual_polish() -> void:
@@ -59,7 +65,11 @@ func _add_visual_polish() -> void:
 func _physics_process(delta: float) -> void:
     if not is_on_floor():
         velocity.y += GRAVITY * delta
-    _move_ai(delta)
+    if hit_stun_timer > 0.0:
+        hit_stun_timer = maxf(hit_stun_timer - delta, 0.0)
+        velocity.x = move_toward(velocity.x, 0.0, hit_recoil_speed * 7.0 * delta)
+    else:
+        _move_ai(delta)
     move_and_slide()
     if absf(global_position.x - spawn_x) >= patrol_distance:
         direction *= -1.0
@@ -71,7 +81,13 @@ func receive_stomp() -> void:
     defeat()
 
 func receive_hit(damage: int) -> void:
+    if not alive:
+        return
     hit_points -= damage
+    hit_stun_timer = hit_stun_duration
+    hit_flash_timer = 0.16
+    direction *= -1.0
+    velocity.x = direction * hit_recoil_speed
     if hit_points <= 0:
         defeat()
 
