@@ -29,6 +29,7 @@ func _ready() -> void:
     add_to_group("bosses")
     health_changed.emit(health, max_health)
     _build_boss_visuals()
+    _build_contact_area()
 
 func _process(delta: float) -> void:
     if not alive or not is_instance_valid(visual):
@@ -163,11 +164,39 @@ func _physics_process(delta: float) -> void:
     _boss_ai(delta)
     move_and_slide()
 
+func _build_contact_area() -> void:
+    var source_shape: CollisionShape2D = get_node_or_null("CollisionShape2D") as CollisionShape2D
+    if source_shape == null or source_shape.shape == null:
+        return
+    var contact_area: Area2D = Area2D.new()
+    contact_area.name = "BossContactArea"
+    contact_area.collision_layer = 0
+    contact_area.collision_mask = 2
+    contact_area.monitoring = true
+    var contact_shape: CollisionShape2D = CollisionShape2D.new()
+    contact_shape.shape = source_shape.shape.duplicate()
+    contact_area.add_child(contact_shape)
+    add_child(contact_area)
+    contact_area.body_entered.connect(_on_contact_body_entered)
+
+func _on_contact_body_entered(body: Node2D) -> void:
+    if not alive or not body is RunnerPlayer:
+        return
+    var runner: RunnerPlayer = body as RunnerPlayer
+    var descending_from_above: bool = runner.gravity_direction > 0.0 and runner.velocity.y > 0.0 and runner.global_position.y < global_position.y - 38.0
+    if descending_from_above:
+        if take_stomp():
+            runner.stomp_bounce()
+        else:
+            runner.velocity.y = RunnerPlayer.JUMP_VELOCITY * 0.45
+    else:
+        runner.take_damage(1, global_position)
+
 func _boss_ai(_delta: float) -> void:
     pass
 
 func take_stomp() -> bool:
-    if not vulnerable or not alive or hit_cooldown > 0.0:
+    if not alive or hit_cooldown > 0.0:
         return false
     hit_cooldown = 0.45
     health = maxi(health - 1, 0)
