@@ -11,6 +11,7 @@ const ENEMY_SPAWN_STEP: float = 850.0
 @onready var boss: BaseBoss = $Boss
 @onready var upgrade_menu: UpgradeMenu = $UpgradeMenu
 @onready var camera: Camera2D = $Player/Camera2D
+@onready var hud: RunnerHUD = $HUD
 
 var boss_started: bool = false
 
@@ -44,12 +45,52 @@ func _process(delta: float) -> void:
 
     if not boss_started and player.global_position.x >= BOSS_TRIGGER_X:
         boss_started = true
+        _build_boss_arena()
         player.arena_mode = true
-        boss.global_position = player.global_position + Vector2(82.0, 0.0)
+        player.arena_left_limit = BOSS_TRIGGER_X + 80.0
+        player.arena_right_limit = LEVEL_LENGTH - 300.0
+        player.global_position.x = player.arena_left_limit + 35.0
+        player.arena_move_direction = 1.0
+        player.velocity.x = RunnerPlayer.RUN_SPEED * 0.78
+        boss.global_position = Vector2((player.arena_left_limit + player.arena_right_limit) * 0.5, FLOOR_Y - 112.5)
         boss.visible = true
-        boss.collision_layer = 4
+        boss.collision_layer = 0
         boss.set_physics_process(true)
-        boss.open_weakness(3.0)
+        hud.show_boss_encounter(boss)
+
+func _build_boss_arena() -> void:
+    if get_node_or_null("BossArenaFrame") != null:
+        return
+    var arena: Node2D = Node2D.new()
+    arena.name = "BossArenaFrame"
+    arena.z_index = 3
+    add_child(arena)
+    var left_edge: float = BOSS_TRIGGER_X + 45.0
+    var right_edge: float = LEVEL_LENGTH - 255.0
+    var floor_line: Line2D = Line2D.new()
+    floor_line.name = "ArenaFloorGlow"
+    floor_line.width = 7.0
+    floor_line.default_color = Color(0.35, 0.9, 1.0, 0.9)
+    floor_line.points = PackedVector2Array([Vector2(left_edge, FLOOR_Y - 7.0), Vector2(right_edge, FLOOR_Y - 7.0)])
+    arena.add_child(floor_line)
+    for edge_x: float in [left_edge, right_edge]:
+        var gate: Polygon2D = Polygon2D.new()
+        gate.name = "ArenaGate"
+        gate.position = Vector2(edge_x, FLOOR_Y - 128.0)
+        gate.polygon = PackedVector2Array([Vector2(-20,-150),Vector2(-10,-172),Vector2(10,-172),Vector2(20,-150),Vector2(15,125),Vector2(-15,125)])
+        gate.color = _platform_color().lightened(0.24)
+        arena.add_child(gate)
+        var core: Polygon2D = Polygon2D.new()
+        core.position = gate.position
+        core.polygon = PackedVector2Array([Vector2(-4,-140),Vector2(0,-158),Vector2(4,-140),Vector2(4,110),Vector2(-4,110)])
+        core.color = Color(0.55, 0.92, 1.0, 0.78)
+        arena.add_child(core)
+    var upper_line: Line2D = Line2D.new()
+    upper_line.name = "ArenaUpperArc"
+    upper_line.width = 3.0
+    upper_line.default_color = Color(0.5, 0.84, 1.0, 0.42)
+    upper_line.points = PackedVector2Array([Vector2(left_edge, 355.0), Vector2(right_edge, 355.0)])
+    arena.add_child(upper_line)
 
 func _build_ambient_decorations() -> void:
     var level_index: int = clampi(GameManager.current_level, 1, 10)
