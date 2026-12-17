@@ -17,6 +17,10 @@ var mechanic_clock: float = 0.0
 var lava_y: float = LAVA_START_Y
 var oxygen: float = 100.0
 
+func _ready() -> void:
+    super._ready()
+    AudioManager.start_biome_music(biome + 1)
+
 func _physics_process(delta: float) -> void:
     mechanic_clock += delta
     player.gravity_multiplier = 1.0
