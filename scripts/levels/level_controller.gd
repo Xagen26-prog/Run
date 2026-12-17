@@ -35,6 +35,7 @@ func _build_stage_content() -> void:
     _build_level_geometry()
     _build_ambient_decorations()
     _build_atmosphere()
+    _add_ambient_dust()
     _spawn_additional_enemies()
 
 func _process(delta: float) -> void:
@@ -57,6 +58,12 @@ func _process(delta: float) -> void:
         boss.collision_layer = 0
         boss.set_physics_process(true)
         hud.show_boss_encounter(boss)
+
+func _add_ambient_dust() -> void:
+    var dust: Node2D = Node2D.new()
+    dust.name = "AmbientDust"
+    dust.set_script(preload("res://scripts/systems/ambient_dust.gd"))
+    add_child(dust)
 
 func _build_boss_arena() -> void:
     if get_node_or_null("BossArenaFrame") != null:
