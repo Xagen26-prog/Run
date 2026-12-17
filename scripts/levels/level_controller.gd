@@ -390,7 +390,7 @@ func _on_crumble_touched(body: Node2D, platform: StaticBody2D, collision: Collis
 func _create_spike_trap(x: float) -> void:
     var trap: Area2D = Area2D.new()
     trap.name = "SpikeTrap_%d" % int(x)
-    trap.position = Vector2(x, FLOOR_Y - 22.0)
+    trap.position = Vector2(x, FLOOR_Y - 46.0)
     trap.collision_layer = 0
     trap.collision_mask = 2
     add_child(trap)
