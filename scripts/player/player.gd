@@ -21,6 +21,11 @@ const KNOCKBACK_SPEED: float = 260.0
 @export var max_health: int = 3
 @export var can_double_jump: bool = false
 @export var can_dash: bool = false
+@export var can_wall_jump: bool = false
+@export var can_grapple: bool = false
+@export var can_gravity_flip: bool = false
+@export var can_slow_motion: bool = false
+@export var can_mega_jump: bool = false
 @export var gravity_multiplier: float = 1.0
 @export var run_speed_multiplier: float = 1.0
 @export var wind_force: float = 0.0
@@ -45,6 +50,9 @@ var knockback_timer: float = 0.0
 var knockback_direction: float = -1.0
 var shield_active: bool = false
 var flash_clock: float = 0.0
+var gravity_direction: float = 1.0
+var slow_motion_active: bool = false
+var slow_motion_timer: float = 0.0
 var knockback_timer: float = 0.0
 var knockback_direction: float = -1.0
 
@@ -54,12 +62,22 @@ func _ready() -> void:
     health = max_health
     shield_active = GameManager.has_upgrade("shield")
     can_double_jump = GameManager.has_upgrade("double_jump")
-    can_dash = GameManager.has_upgrade("dash")
+    can_dash = GameManager.has_upgrade("dash") or GameManager.has_upgrade("air_dash") or GameManager.has_upgrade("double_dash")
+    can_wall_jump = GameManager.has_upgrade("wall_jump")
+    can_grapple = GameManager.has_upgrade("grapple")
+    can_gravity_flip = GameManager.has_upgrade("gravity_flip")
+    can_slow_motion = GameManager.has_upgrade("slow_motion")
+    can_mega_jump = GameManager.has_upgrade("mega_jump")
     add_to_group("player")
 
 func _physics_process(delta: float) -> void:
+    if slow_motion_active:
+        slow_motion_timer -= delta
+        if slow_motion_timer <= 0.0:
+            slow_motion_active = false
+            Engine.time_scale = 1.0
     if not is_on_floor():
-        velocity.y += GRAVITY * gravity_multiplier * delta
+        velocity.y += GRAVITY * gravity_multiplier * gravity_direction * delta
     else:
         jumps_used = 0
         combo = 0
@@ -92,6 +110,11 @@ func _physics_process(delta: float) -> void:
         start_slide()
     if Input.is_action_just_pressed("dash"):
         start_dash()
+    if slow_motion_active:
+        slow_motion_timer -= delta
+        if slow_motion_timer <= 0.0:
+            slow_motion_active = false
+            Engine.time_scale = 1.0
     var impact_velocity_y: float = velocity.y
     move_and_slide()
     _process_contacts(impact_velocity_y)
@@ -117,9 +140,26 @@ func _unhandled_input(event: InputEvent) -> void:
         elif delta.x > SWIPE_THRESHOLD and not is_on_floor():
             start_dash()
             touch_active = false
+        elif delta.y < -SWIPE_THRESHOLD and not is_on_floor():
+            _activate_air_ability()
+            touch_active = false
 
 func _try_jump() -> void:
     jump()
+
+func _activate_air_ability() -> void:
+    if can_gravity_flip:
+        gravity_direction *= -1.0
+        velocity.y = 0.0
+    elif can_slow_motion and not slow_motion_active:
+        slow_motion_active = true
+        slow_motion_timer = 3.0
+        Engine.time_scale = 0.45
+    elif can_grapple:
+        var anchors: Array[Node] = get_tree().get_nodes_in_group("grapple_points")
+        if not anchors.is_empty():
+            var anchor: Node2D = anchors[0] as Node2D
+            velocity = (anchor.global_position - global_position).normalized() * 620.0
 
 func _process_contacts(impact_velocity_y: float) -> void:
     for index: int in range(get_slide_collision_count()):
@@ -145,10 +185,14 @@ func jump() -> void:
     if sliding:
         _end_slide()
     if is_on_floor():
-        velocity.y = JUMP_VELOCITY * sqrt(maxf(gravity_multiplier, 0.1))
+        var jump_multiplier: float = 1.45 if can_mega_jump else 1.0
+        velocity.y = JUMP_VELOCITY * jump_multiplier * gravity_direction
         jumps_used = 1
+    elif is_on_wall() and can_wall_jump:
+        velocity.y = JUMP_VELOCITY
+        velocity.x = get_wall_normal().x * RUN_SPEED * 1.2
     elif can_double_jump and jumps_used < 2:
-        velocity.y = DOUBLE_JUMP_VELOCITY
+        velocity.y = DOUBLE_JUMP_VELOCITY * gravity_direction
         jumps_used += 1
 
 func start_dash() -> void:
@@ -197,6 +241,8 @@ func take_damage(amount: int) -> void:
 
 func _clear_invulnerability() -> void:
     invulnerable = false
+    visual.modulate = Color.WHITE
+    flash_clock = 0.0
     visual.modulate = Color.WHITE
     flash_clock = 0.0
 
