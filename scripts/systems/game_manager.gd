@@ -6,6 +6,7 @@ signal coins_changed(value: int)
 signal score_changed(value: int)
 signal level_completed(level_number: int)
 signal game_over
+signal pause_changed(paused: bool)
 
 const SAVE_PATH: String = "user://save.json"
 const MAX_HEALTH: int = 3
@@ -31,15 +32,18 @@ func _unhandled_input(event: InputEvent) -> void:
     if event.is_action_pressed("ui_cancel"):
         is_paused = not is_paused
         get_tree().paused = is_paused
+        pause_changed.emit(is_paused)
         get_viewport().set_input_as_handled()
 
 func _notification(what: int) -> void:
     if what == NOTIFICATION_APPLICATION_PAUSED:
         is_paused = true
         get_tree().paused = true
+        pause_changed.emit(true)
     elif what == NOTIFICATION_APPLICATION_RESUMED:
         is_paused = false
         get_tree().paused = false
+        pause_changed.emit(false)
 
 func reset_run() -> void:
     health = MAX_HEALTH
