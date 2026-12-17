@@ -109,11 +109,11 @@ func _run_smoke_tests() -> void:
             var air_platforms: int = 0
             var stone_blocks: int = 0
             for child: Node in instance.get_children():
-                if child.name == "GroundSegment":
+                if child.name.begins_with("GroundSegment"):
                     ground_segments += 1
-                elif child.name == "AirPlatform":
+                elif child.name.begins_with("AirPlatform"):
                     air_platforms += 1
-                elif child.name == "StoneBlock":
+                elif child.name.begins_with("StoneBlock"):
                     stone_blocks += 1
             if ground_segments < 6 or air_platforms < 11 or stone_blocks < 8:
                 push_error("Не хватает геометрии уровня: " + scene_path)
