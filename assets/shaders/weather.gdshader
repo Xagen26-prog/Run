@@ -21,7 +21,7 @@ void fragment() {
         float y = fract(seed + TIME * (0.18 + seed * 0.22));
         float x = fract(seed * 3.7 + sin(TIME + seed * 8.0) * 0.04);
         float d = distance(local_uv, vec2(x, y));
-        alpha = smoothstep(0.10, 0.015, d) * intensity;
+        alpha = (1.0 - smoothstep(0.015, 0.10, d)) * intensity;
     } else if (effect_mode == 2) {
         float y = fract(seed + TIME * 1.8);
         float x = fract(seed * 4.1 + TIME * 0.12);
@@ -32,12 +32,12 @@ void fragment() {
         float x = fract(seed + TIME * 0.55);
         float y = fract(seed * 4.2 + sin(TIME * 0.7 + seed * 6.0) * 0.12);
         float d = distance(local_uv, vec2(x, y));
-        alpha = smoothstep(0.12, 0.02, d) * intensity;
+        alpha = (1.0 - smoothstep(0.02, 0.12, d)) * intensity;
     } else if (effect_mode == 4) {
         float y = fract(seed + TIME * (0.35 + seed * 0.5));
         float x = fract(seed * 2.4 + sin(TIME * 2.0 + seed * 10.0) * 0.18);
         float d = distance(local_uv, vec2(x, y));
-        alpha = smoothstep(0.08, 0.01, d) * intensity;
+        alpha = (1.0 - smoothstep(0.01, 0.08, d)) * intensity;
     } else if (effect_mode == 5) {
         float twinkle = step(0.995 - intensity * 0.04, seed);
         alpha = twinkle * (0.35 + 0.65 * abs(sin(TIME * 2.0 + seed * 20.0)));
