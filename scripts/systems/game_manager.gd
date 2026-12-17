@@ -10,7 +10,6 @@ signal game_over
 const SAVE_PATH: String = "user://save.json"
 const MAX_HEALTH: int = 3
 const LEVEL_UPGRADES: Array[String] = ["double_jump", "dash", "wall_jump", "air_dash", "fire_shield", "grapple", "gravity_flip", "double_dash", "slow_motion", "mega_jump"]
-const LEVEL_UPGRADES: Array[String] = ["double_jump", "dash", "wall_jump", "air_dash", "fire_shield", "grapple", "gravity_flip", "double_dash", "slow_motion", "mega_jump"]
 
 var health: int = MAX_HEALTH
 var coins: int = 0
