@@ -708,31 +708,42 @@ func _spawn_additional_enemies() -> void:
         # включая финальный участок перед ареной босса.
         encounter_x = [1350.0, 4650.0, 8200.0, 13000.0, 17450.0]
     var count: int = mini(level_enemies.size(), encounter_x.size())
+    var occupied_positions: Array[Vector2] = []
     for i: int in range(count):
         var enemy: Node2D = level_enemies[i]
-        # Сохраняем исходную высоту конкретного врага: наземные, прыгающие
-        # и летающие типы уже настроены в сцене биома на своих высотах.
-        # Прежний порог 555 px ошибочно поднимал часть наземных врагов в воздух.
+        # Сохраняем высоту, заданную сценой: летающие враги остаются в воздухе,
+        # наземные не переносятся на платформы.
         var spawn_y: float = clampf(enemy.position.y, 360.0, FLOOR_Y - 34.0)
         var x: float = encounter_x[i]
-        # Сдвигаем противника с опасных зон и точек установки механик.
-        # Небольшой шаг вперёд сохраняет порядок столкновений по ходу уровня.
+        # Ищем свободную точку по ходу уровня. Учитываем геометрию, ловушки,
+        # пружины, пропасти и уже размещённые группы врагов.
         var attempts: int = 0
-        while attempts < 8 and not _is_enemy_spawn_lane_clear(x):
-            x += 230.0
+        while attempts < 14 and not _is_enemy_spawn_lane_clear(x, spawn_y, occupied_positions):
+            x += 210.0
             attempts += 1
         x = clampf(x, 650.0, BOSS_TRIGGER_X - 520.0)
+        if not _is_enemy_spawn_lane_clear(x, spawn_y, occupied_positions):
+            # Если впереди нет подходящей точки, ищем безопасную позицию назад,
+            # не перенося противника в арену босса.
+            attempts = 0
+            x = encounter_x[i]
+            while attempts < 14 and x > 900.0 and not _is_enemy_spawn_lane_clear(x, spawn_y, occupied_positions):
+                x -= 210.0
+                attempts += 1
         enemy.global_position = Vector2(x, spawn_y)
+        occupied_positions.append(Vector2(x, spawn_y))
 
-func _is_enemy_spawn_lane_clear(x: float) -> bool:
+func _is_enemy_spawn_lane_clear(x: float, spawn_y: float, occupied_positions: Array[Vector2]) -> bool:
     var level_index: int = clampi(GameManager.current_level, 1, 10)
     var shift: float = float((level_index - 1) % 4) * 90.0
+
+    # Безопасная дистанция от края ямы, шипов и пружин.
     var gap_centers: Array[float] = [
         3385.0 + shift, 6845.0 - shift, 10245.0 + shift,
         13795.0 - shift, 17200.0 + shift
     ]
     for center: float in gap_centers:
-        if absf(x - center) < 260.0:
+        if absf(x - center) < 270.0:
             return false
 
     var trap_positions: Array[float] = [
@@ -741,7 +752,7 @@ func _is_enemy_spawn_lane_clear(x: float) -> bool:
         15150.0 + shift * 0.18, 18150.0 - shift * 0.18
     ]
     for trap_x: float in trap_positions:
-        if absf(x - trap_x) < 210.0:
+        if absf(x - trap_x) < 230.0:
             return false
 
     var spring_positions: Array[float] = [
@@ -750,7 +761,33 @@ func _is_enemy_spawn_lane_clear(x: float) -> bool:
         16950.0 + shift * 0.5
     ]
     for spring_x: float in spring_positions:
-        if absf(x - spring_x) < 180.0:
+        if absf(x - spring_x) < 195.0:
+            return false
+
+    # Не ставим наземных врагов вплотную к каменным блокам.
+    if spawn_y >= 545.0:
+        var block_positions: Array[float] = [1750.0, 2850.0, 4550.0, 5350.0, 6100.0, 7900.0, 9350.0, 10850.0, 12600.0, 14200.0, 15600.0, 16400.0, 17700.0]
+        for i: int in range(block_positions.size()):
+            var block_x: float = block_positions[i] + shift * (1.0 if i % 2 == 0 else -1.0)
+            if absf(x - block_x) < 115.0:
+                return false
+
+    # Воздушные враги не должны появляться внутри платформ или движущихся мостов.
+    if spawn_y < 570.0:
+        var platform_positions: Array[float] = [1180.0, 2050.0, 2680.0, 4150.0, 4900.0, 5850.0, 7480.0, 8320.0, 9700.0, 11150.0, 11950.0, 13250.0, 14650.0, 15450.0, 16650.0, 18150.0]
+        for i: int in range(platform_positions.size()):
+            var platform_x: float = platform_positions[i] + shift * (1.0 if i % 2 == 0 else -1.0)
+            if absf(x - platform_x) < 145.0 and absf(spawn_y - (505.0 if i % 3 == 0 else 525.0)) < 72.0:
+                return false
+        var moving_positions: Array[float] = [3385.0, 6835.0, 10235.0, 13795.0, 17205.0]
+        for i: int in range(moving_positions.size()):
+            var moving_x: float = moving_positions[i] + shift * (1.0 if i % 2 == 0 else -1.0)
+            if absf(x - moving_x) < 115.0 and absf(spawn_y - 475.0) < 85.0:
+                return false
+
+    # Разделяем группы, чтобы игрок не получал несколько атак одновременно.
+    for occupied: Vector2 in occupied_positions:
+        if absf(x - occupied.x) < 460.0:
             return false
     return true
 
