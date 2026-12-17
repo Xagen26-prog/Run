@@ -4,8 +4,8 @@ class_name LevelController
 const BOSS_TRIGGER_X: float = 19000.0
 const LEVEL_LENGTH: float = 22000.0
 const FLOOR_Y: float = 670.0
-const ENEMY_SPAWN_START: float = 1600.0
-const ENEMY_SPAWN_STEP: float = 1550.0
+const ENEMY_SPAWN_START: float = 900.0
+const ENEMY_SPAWN_STEP: float = 850.0
 
 @onready var player: RunnerPlayer = $Player
 @onready var boss: BaseBoss = $Boss
