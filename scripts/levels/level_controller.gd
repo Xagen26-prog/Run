@@ -419,39 +419,86 @@ func _create_spike_trap(x: float) -> void:
     trap.add_child(trap_base)
 
     var warning: Polygon2D = Polygon2D.new()
+    warning.name = "WarningSignal"
     warning.polygon = PackedVector2Array([Vector2(-38,-27),Vector2(38,-27),Vector2(38,-23),Vector2(-38,-23)])
     warning.color = Color(1.0, 0.75, 0.2, 0.9)
     trap.add_child(warning)
+
+    var warning_glow: Polygon2D = Polygon2D.new()
+    warning_glow.name = "GroundWarningGlow"
+    warning_glow.polygon = PackedVector2Array([
+        Vector2(-52, 25), Vector2(-42, 17), Vector2(42, 17),
+        Vector2(52, 25), Vector2(42, 32), Vector2(-42, 32)
+    ])
+    warning_glow.color = Color(1.0, 0.24, 0.12, 0.0)
+    trap.add_child(warning_glow)
+
+    var left_marker: Polygon2D = Polygon2D.new()
+    left_marker.name = "LeftWarningMarker"
+    left_marker.polygon = PackedVector2Array([Vector2(-55, 9), Vector2(-49, 5), Vector2(-43, 9), Vector2(-49, 13)])
+    left_marker.color = Color(1.0, 0.68, 0.18, 0.8)
+    trap.add_child(left_marker)
+    var right_marker: Polygon2D = Polygon2D.new()
+    right_marker.name = "RightWarningMarker"
+    right_marker.polygon = PackedVector2Array([Vector2(55, 9), Vector2(49, 5), Vector2(43, 9), Vector2(49, 13)])
+    right_marker.color = Color(1.0, 0.68, 0.18, 0.8)
+    trap.add_child(right_marker)
 
     trap.body_entered.connect(_on_spike_body_entered.bind(trap))
     _run_spike_trap_cycle(trap, shape_node, spikes, warning)
 
 func _run_spike_trap_cycle(trap: Area2D, shape_node: CollisionShape2D, spikes: Polygon2D, warning: Polygon2D) -> void:
+    var warning_glow: Polygon2D = trap.get_node("GroundWarningGlow") as Polygon2D
+    var left_marker: Polygon2D = trap.get_node("LeftWarningMarker") as Polygon2D
+    var right_marker: Polygon2D = trap.get_node("RightWarningMarker") as Polygon2D
     while is_instance_valid(trap):
-        # Далёкие ловушки не тикают одновременно на всём уровне.
-        # Они предупреждают игрока только когда тот действительно приближается.
+        # Ловушка активируется только рядом с игроком, не создавая лишнюю нагрузку.
         if not is_instance_valid(player) or absf(player.global_position.x - trap.global_position.x) > 900.0:
             await get_tree().create_timer(0.25).timeout
             continue
+
         shape_node.set_deferred("disabled", true)
         spikes.color = Color(0.82, 0.22, 0.18, 1.0)
+        spikes.position.y = 9.0
         warning.show()
+        warning_glow.color.a = 0.22
+        left_marker.show()
+        right_marker.show()
         warning.modulate.a = 1.0
+
+        # Сначала заметное предупреждение: мигающая полоса и маркеры по краям.
         var blink: Tween = create_tween()
         blink.set_loops(3)
-        blink.tween_property(warning, "modulate:a", 0.15, 0.12)
+        blink.tween_property(warning, "modulate:a", 0.12, 0.12)
         blink.tween_property(warning, "modulate:a", 1.0, 0.12)
-        await get_tree().create_timer(0.72).timeout
+        blink.parallel().tween_property(warning_glow, "color:a", 0.68, 0.36)
+        blink.tween_property(warning_glow, "color:a", 0.22, 0.36)
+        await get_tree().create_timer(1.08).timeout
         if not is_instance_valid(trap):
             return
+
         warning.hide()
+        left_marker.hide()
+        right_marker.hide()
+        var rise: Tween = create_tween()
+        rise.set_trans(Tween.TRANS_BACK)
+        rise.set_ease(Tween.EASE_OUT)
+        rise.tween_property(spikes, "position:y", 0.0, 0.16)
+        rise.parallel().tween_property(warning_glow, "color:a", 0.82, 0.12)
         shape_node.set_deferred("disabled", false)
-        await get_tree().create_timer(1.4).timeout
+        await get_tree().create_timer(1.35).timeout
         if not is_instance_valid(trap):
             return
+
+        # После атаки шипы визуально убираются, а зона становится безопасной.
         shape_node.set_deferred("disabled", true)
-        spikes.color = Color(0.35, 0.38, 0.42, 0.75)
-        await get_tree().create_timer(1.2).timeout
+        var retract: Tween = create_tween()
+        retract.set_trans(Tween.TRANS_BACK)
+        retract.set_ease(Tween.EASE_IN)
+        retract.tween_property(spikes, "position:y", 12.0, 0.2)
+        retract.parallel().tween_property(warning_glow, "color:a", 0.0, 0.2)
+        spikes.color = Color(0.42, 0.46, 0.52, 0.62)
+        await get_tree().create_timer(1.15).timeout
 
 func _on_spike_body_entered(body: Node2D, trap: Area2D) -> void:
     if body is RunnerPlayer:
