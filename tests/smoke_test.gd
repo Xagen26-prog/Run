@@ -119,7 +119,7 @@ func _run_smoke_tests() -> void:
                     air_platforms += 1
                 elif child.name.begins_with("StoneBlock"):
                     stone_blocks += 1
-            if ground_segments < 6 or air_platforms < 11 or stone_blocks < 8:
+            if ground_segments < 6 or air_platforms < 16 or stone_blocks < 12:
                 push_error("Не хватает геометрии уровня: " + scene_path)
                 failed += 1
             if get_nodes_in_group("enemies").size() < 15:
