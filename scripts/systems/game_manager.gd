@@ -50,6 +50,8 @@ func start_run() -> void:
     score = 0
     health = MAX_HEALTH + (1 if unlocked_upgrades.has("heart") else 0)
     is_paused = false
+    checkpoint_level = 0
+    checkpoint_position = Vector2.ZERO
     score_changed.emit(score)
     health_changed.emit(health)
     save_game()
@@ -73,8 +75,11 @@ func add_coin(amount: int = 1) -> void:
 
 func add_score(amount: int) -> void:
     score += maxi(amount, 0)
+    var previous_best: int = best_score
     best_score = maxi(best_score, score)
     score_changed.emit(score)
+    if best_score > previous_best:
+        save_game()
 
 func damage_player(amount: int) -> void:
     health = maxi(health - maxi(amount, 0), 0)
@@ -103,7 +108,7 @@ func unlock_achievement(achievement_id: String) -> void:
     save_game()
 
 func record_run() -> void:
-    leaderboard.append({"score": score, "level": current_level, "date": Time.get_datetime_string_from_system()})
+    leaderboard.append({"score": score, "level": mini(current_level, 10), "date": Time.get_datetime_string_from_system()})
     leaderboard.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
         return int(a.get("score", 0)) > int(b.get("score", 0))
     )
