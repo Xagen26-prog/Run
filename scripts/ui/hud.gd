@@ -14,6 +14,7 @@ class_name RunnerHUD
 
 func _ready() -> void:
     process_mode = Node.PROCESS_MODE_ALWAYS
+    _apply_saved_ui_scale()
     _apply_hud_visual_style()
     pause_panel.process_mode = Node.PROCESS_MODE_ALWAYS
     pause_panel.hide()
@@ -47,7 +48,7 @@ func _ready() -> void:
 func _apply_hud_visual_style() -> void:
     var top_backing: ColorRect = ColorRect.new()
     top_backing.name = "HudGlassBacking"
-    top_backing.color = Color(0.025, 0.055, 0.09, 0.82)
+    top_backing.color = Color(0.018, 0.035, 0.075, 0.94)
     top_backing.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     top_backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
     $Panel.add_child(top_backing)
@@ -55,7 +56,7 @@ func _apply_hud_visual_style() -> void:
 
     var top_edge: ColorRect = ColorRect.new()
     top_edge.name = "HudTopEdge"
-    top_edge.color = Color(0.24, 0.82, 1.0, 0.9)
+    top_edge.color = Color(0.45, 0.88, 1.0, 0.98)
     top_edge.position = Vector2(0.0, 73.0)
     top_edge.size = Vector2(1280.0, 3.0)
     top_edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -146,3 +147,9 @@ func _return_to_menu() -> void:
     GameManager.is_paused = false
     get_tree().paused = false
     get_tree().change_scene_to_file("res://scenes/MainMenu.tscn")
+
+func _apply_saved_ui_scale() -> void:
+    var config: ConfigFile = ConfigFile.new()
+    config.load("user://run_settings.cfg")
+    var ui_scale: float = float(config.get_value("display", "ui_scale", 1.0))
+    $Panel.scale = Vector2.ONE * clampf(ui_scale, 0.85, 1.35)
