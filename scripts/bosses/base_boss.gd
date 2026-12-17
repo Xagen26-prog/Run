@@ -35,6 +35,7 @@ func take_stomp() -> void:
         health_changed.emit(health, max_health)
         if health <= 0:
             alive = false
+            AudioManager.play_sfx("boss")
             defeated.emit()
             queue_free()
 
