@@ -1,0 +1,68 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/CloudRay.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/WindSprite.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/SkyGolem.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/StormHawk.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/GustTurret.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/StormEagle.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/HUD.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/UpgradeMenu.tscn" id="9"]
+[ext_resource type="Script" path="res://scripts/levels/biome_level_controller.gd" id="10"]
+
+[sub_resource type="RectangleShape2D" id="ground_shape"]
+size = Vector2(4200, 100)
+
+[node name="Level8" type="Node2D"]
+script = ExtResource("10")
+biome = 6
+mechanic_strength = 1.3599999999999999
+
+[node name="Background" type="ParallaxBackground" parent="."]
+
+[node name="Sky" type="ColorRect" parent="Background"]
+position = Vector2(-640, -360)
+size = Vector2(1280, 720)
+color = Color(0.42,0.67,0.91,1)
+
+[node name="Ground" type="StaticBody2D" parent="."]
+position = Vector2(2100, 670)
+collision_layer = 1
+
+[node name="Visual" type="Polygon2D" parent="Ground"]
+polygon = PackedVector2Array(-2100,-50,2100,-50,2100,50,-2100,50)
+color = Color(0.42,0.67,0.91,1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground"]
+shape = SubResource("ground_shape")
+
+[node name="Player" parent="." instance=ExtResource("1")]
+position = Vector2(180, 570)
+
+[node name="CloudRay" parent="." instance=ExtResource("2")]
+position = Vector2(650, 610)
+
+[node name="WindSprite" parent="." instance=ExtResource("3")]
+position = Vector2(1120, 490)
+
+[node name="SkyGolem" parent="." instance=ExtResource("4")]
+position = Vector2(1590, 610)
+
+[node name="StormHawk" parent="." instance=ExtResource("5")]
+position = Vector2(2060, 610)
+
+[node name="GustTurret" parent="." instance=ExtResource("6")]
+position = Vector2(2530, 610)
+
+[node name="Boss" parent="." instance=ExtResource("7")]
+position = Vector2(3100, 570)
+
+[node name="Camera2D" type="Camera2D" parent="Player"]
+position = Vector2(360, -80)
+position_smoothing_enabled = true
+position_smoothing_speed = 5.0
+
+[node name="HUD" parent="." instance=ExtResource("8")]
+
+[node name="UpgradeMenu" parent="." instance=ExtResource("9")]
