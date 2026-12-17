@@ -6,6 +6,8 @@ extends Control
 @onready var best_score_label: Label = $Panel/Content/BestScore
 
 func _ready() -> void:
+    $Panel/Content.add_theme_constant_override("separation", 18)
+    $Panel/Content/BestScore.add_theme_font_size_override("font_size", 23)
     _apply_menu_visual_style()
     start_button.pressed.connect(_start)
     quit_button.pressed.connect(_quit)
