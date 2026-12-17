@@ -64,6 +64,8 @@ var arena_move_direction: float = 0.0
 var jump_buffer_timer: float = 0.0
 var coyote_timer: float = 0.0
 var obstacle_hop_cooldown: float = 0.0
+var run_dust_clock: float = 0.0
+var dash_trail_clock: float = 0.0
 var character_aura: Polygon2D
 var landing_squash: float = 0.0
 var was_on_floor: bool = false
@@ -146,6 +148,8 @@ func _physics_process(delta: float) -> void:
     up_direction = Vector2.UP if gravity_direction > 0.0 else Vector2.DOWN
     jump_buffer_timer = maxf(jump_buffer_timer - delta, 0.0)
     obstacle_hop_cooldown = maxf(obstacle_hop_cooldown - delta, 0.0)
+    run_dust_clock = maxf(run_dust_clock - delta, 0.0)
+    dash_trail_clock = maxf(dash_trail_clock - delta, 0.0)
     if is_on_floor():
         coyote_timer = COYOTE_TIME
     else:
@@ -179,6 +183,9 @@ func _physics_process(delta: float) -> void:
     if dashing:
         dash_timer -= delta
         velocity.x = DASH_SPEED * (-1.0 if invert_controls else 1.0)
+        if dash_trail_clock <= 0.0:
+            _spawn_dash_afterimage()
+            dash_trail_clock = 0.045
         if dash_timer <= 0.0:
             dashing = false
 
@@ -205,6 +212,9 @@ func _physics_process(delta: float) -> void:
     var impact_velocity_y: float = velocity.y
     move_and_slide()
     _process_contacts(impact_velocity_y)
+    if is_on_floor() and absf(velocity.x) > 90.0 and run_dust_clock <= 0.0 and not sliding:
+        _spawn_run_dust()
+        run_dust_clock = 0.14
     if is_on_wall() and not arena_mode and obstacle_hop_cooldown <= 0.0 and is_on_floor() and not sliding:
         velocity.y = JUMP_VELOCITY * 0.92 * gravity_direction
         obstacle_hop_cooldown = 0.55
@@ -323,11 +333,50 @@ func jump() -> void:
         jumps_used += 1
         AudioManager.play_sfx("jump")
 
+
+func _spawn_dash_afterimage() -> void:
+    if not is_instance_valid(visual) or visual.texture == null:
+        return
+    var afterimage: Sprite2D = Sprite2D.new()
+    afterimage.name = "DashAfterimage"
+    afterimage.texture = visual.texture
+    afterimage.centered = visual.centered
+    afterimage.offset = visual.offset
+    afterimage.rotation = visual.global_rotation
+    afterimage.scale = visual.global_scale
+    afterimage.modulate = Color(0.34, 0.86, 1.0, 0.38)
+    afterimage.z_index = visual.z_index - 1
+    add_child(afterimage)
+    afterimage.global_position = visual.global_position
+    var fade: Tween = create_tween()
+    fade.tween_property(afterimage, "modulate:a", 0.0, 0.2)
+    fade.parallel().tween_property(afterimage, "scale", afterimage.scale * 1.08, 0.2)
+    fade.tween_callback(afterimage.queue_free)
+
+func _spawn_run_dust() -> void:
+    var dust: Polygon2D = Polygon2D.new()
+    dust.name = "RunDust"
+    dust.position = Vector2(-16.0, 32.0)
+    dust.z_index = -1
+    dust.polygon = PackedVector2Array([
+        Vector2(-5.0, 0.0), Vector2(-2.0, -4.0),
+        Vector2(5.0, -2.0), Vector2(7.0, 2.0),
+        Vector2(1.0, 4.0), Vector2(-4.0, 3.0)
+    ])
+    dust.color = Color(0.78, 0.9, 0.96, 0.46)
+    add_child(dust)
+    var drift: Tween = create_tween()
+    drift.tween_property(dust, "position", dust.position + Vector2(-18.0, -10.0), 0.28)
+    drift.parallel().tween_property(dust, "modulate:a", 0.0, 0.28)
+    drift.parallel().tween_property(dust, "scale", Vector2(1.7, 1.7), 0.28)
+    drift.tween_callback(dust.queue_free)
+
 func start_dash() -> void:
     if not can_dash or is_on_floor() or dashing or dash_charges <= 0:
         return
     dashing = true
     dash_timer = DASH_DURATION
+    dash_trail_clock = 0.0
     dash_charges -= 1
 
 func start_slide() -> void:
