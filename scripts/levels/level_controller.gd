@@ -56,7 +56,7 @@ func _on_player_died() -> void:
         player.invulnerable = true
         GameManager.health = player.health
         GameManager.health_changed.emit(player.health)
-        var respawn_timer: SceneTreeTimer = get_tree().create_timer(RunnerPlayer.INVULNERABLE_TIME if false else 1.5)
+        var respawn_timer: SceneTreeTimer = get_tree().create_timer(1.5)
         respawn_timer.timeout.connect(player._clear_invulnerability)
         return
     GameManager.is_paused = false
