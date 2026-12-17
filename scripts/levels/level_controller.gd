@@ -96,7 +96,7 @@ func _build_level_geometry() -> void:
 func _create_spring_pad(x: float) -> void:
     var spring: Area2D = Area2D.new()
     spring.name = "SpringPad_%d" % int(x)
-    spring.position = Vector2(x, FLOOR_Y - 13.0)
+    spring.position = Vector2(x, FLOOR_Y - 62.0)
     spring.collision_layer = 0
     spring.collision_mask = 2
     spring.monitoring = true
@@ -120,7 +120,7 @@ func _on_spring_body_entered(body: Node2D, spring: Area2D) -> void:
     if body is RunnerPlayer and not bool(spring.get_meta("used", false)):
         spring.set_meta("used", true)
         var runner: RunnerPlayer = body as RunnerPlayer
-        runner.velocity.y = RunnerPlayer.JUMP_VELOCITY * 1.65
+        runner.velocity.y = RunnerPlayer.JUMP_VELOCITY * 1.65 * runner.gravity_direction
         runner.jumps_used = 1
         AudioManager.play_sfx("jump")
         var tween: Tween = create_tween()
