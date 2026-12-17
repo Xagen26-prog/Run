@@ -1,6 +1,8 @@
 extends BaseEnemy
 class_name BiomeEnemy
 
+const PROJECTILE_SCENE: PackedScene = preload("res://scenes/EnemyProjectile.tscn")
+
 enum Pattern { POUNCER, FLYER, CHARGER, TURRET, ARMORED }
 
 @export var pattern: Pattern = Pattern.POUNCER
@@ -15,6 +17,7 @@ signal projectile_requested(origin: Vector2, direction: Vector2)
 func _ready() -> void:
     super._ready()
     home_y = global_position.y
+    projectile_requested.connect(_spawn_projectile)
 
 func _move_ai(delta: float) -> void:
     state_clock += delta
@@ -111,6 +114,12 @@ func _turret_ai() -> void:
             if state_clock > 1.5:
                 state = 0
                 state_clock = 0.0
+
+func _spawn_projectile(origin: Vector2, shot_direction: Vector2) -> void:
+    var projectile: EnemyProjectile = PROJECTILE_SCENE.instantiate() as EnemyProjectile
+    projectile.global_position = origin
+    projectile.direction = shot_direction.normalized()
+    get_tree().current_scene.add_child(projectile)
 
 func _armored_ai(delta: float) -> void:
     match state:
