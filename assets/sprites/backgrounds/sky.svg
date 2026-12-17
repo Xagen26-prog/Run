@@ -1,16 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
-<defs>
- <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#64b8ef"/><stop offset="1" stop-color="#eaf6ff"/></linearGradient>
- <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#719ac7"/><stop offset="1" stop-color="#526d9c"/></linearGradient>
- <radialGradient id="glow"><stop stop-color="#fff0a5" stop-opacity=".5"/><stop offset="1" stop-color="#fff0a5" stop-opacity="0"/></radialGradient>
-</defs>
-<rect width="1280" height="720" fill="url(#sky)"/>
-<circle cx="1010" cy="145" r="170" fill="url(#glow)"/>
-<circle cx="1010" cy="145" r="48" fill="#fff0a5" opacity=".72"/>
-<path d="M0 455 Q150 350 310 440 T640 415 T960 435 T1280 390 V720 H0Z" fill="#a8cde4" opacity=".78"/>
-<path d="M0 520 Q170 410 340 510 T680 475 T1010 500 T1280 455 V720 H0Z" fill="#719ac7" opacity=".9"/>
-<path d="M0 585 Q170 500 360 570 T720 545 T1050 570 T1280 535 V720 H0Z" fill="url(#ground)"/>
-<g fill="#fff" opacity=".85"><ellipse cx="220" cy="360" rx="120" ry="28"/><ellipse cx="270" cy="345" rx="58" ry="45"/><ellipse cx="1020" cy="300" rx="140" ry="34"/><ellipse cx="1070" cy="280" rx="66" ry="50"/></g>
-<path d="M0 645 Q180 610 360 646 T720 630 T1080 650 T1280 625 V720 H0Z" fill="#526d9c"/>
-<g fill="#fff0a5" opacity=".55"><circle cx="80" cy="540" r="4"/><circle cx="410" cy="510" r="3"/><circle cx="790" cy="570" r="5"/><circle cx="1210" cy="535" r="3"/></g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"><defs><linearGradient id="s" y2="1"><stop stop-color="#4c9de2"/><stop offset="1" stop-color="#e4f7ff"/></linearGradient></defs><rect width="1280" height="720" fill="url(#s)"/><circle cx="1030" cy="135" r="58" fill="#fff2b0"/><g fill="#fff" opacity=".88"><ellipse cx="220" cy="270" rx="150" ry="34"/><ellipse cx="265" cy="245" rx="72" ry="58"/><ellipse cx="1020" cy="345" rx="170" ry="40"/><ellipse cx="1080" cy="315" rx="78" ry="60"/><ellipse cx="610" cy="160" rx="95" ry="25"/></g><path d="M0 500L130 430 250 485 390 390 520 490 660 415 810 490 970 390 1120 480 1280 410V720H0" fill="#94b7d5" opacity=".8"/><g fill="#6e91b8"><path d="M130 600V480l45-40 45 40v120zM900 590V455l50-45 50 45v135zM1060 610V500l38-34 38 34v110z"/></g><path d="M0 610Q220 560 440 610T880 600T1280 610V720H0" fill="#7798bd"/><g fill="#fff" opacity=".8"><circle cx="100" cy="150" r="3"/><circle cx="470" cy="320" r="4"/><circle cx="760" cy="95" r="3"/><circle cx="1190" cy="230" r="4"/></g><path d="M0 665Q240 635 480 665T960 660T1280 665V720H0" fill="#526f98"/></svg>
