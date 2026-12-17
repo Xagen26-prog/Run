@@ -9,6 +9,7 @@ const MAGNET_SPEED: float = 520.0
 @export var bob_speed: float = 3.0
 var base_y: float
 var elapsed: float = 0.0
+var bob_offset: float = 0.0
 @onready var visual: Sprite2D = $Visual
 var coin_glow: Polygon2D
 
@@ -19,13 +20,16 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
     elapsed += delta
+    var next_bob_offset: float = sin(elapsed * bob_speed) * bob_height
+    position.y += next_bob_offset - bob_offset
+    bob_offset = next_bob_offset
     if GameManager.has_upgrade("magnet"):
         var players: Array[Node] = get_tree().get_nodes_in_group("player")
         if not players.is_empty():
             var player: Node2D = players[0] as Node2D
-            if global_position.distance_to(player.global_position) <= MAGNET_RANGE:
+            var distance: float = global_position.distance_to(player.global_position)
+            if distance <= MAGNET_RANGE:
                 global_position = global_position.move_toward(player.global_position, MAGNET_SPEED * delta)
-    position.y = base_y + sin(elapsed * bob_speed) * bob_height
     visual.rotation = sin(elapsed * 2.4) * 0.08
     var coin_pulse: float = sin(elapsed * 4.0) * 0.025
     visual.scale = Vector2(0.55 + coin_pulse, 0.55 - coin_pulse * 0.5)
