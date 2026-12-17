@@ -428,6 +428,11 @@ func _create_spike_trap(x: float) -> void:
 
 func _run_spike_trap_cycle(trap: Area2D, shape_node: CollisionShape2D, spikes: Polygon2D, warning: Polygon2D) -> void:
     while is_instance_valid(trap):
+        # Далёкие ловушки не тикают одновременно на всём уровне.
+        # Они предупреждают игрока только когда тот действительно приближается.
+        if not is_instance_valid(player) or absf(player.global_position.x - trap.global_position.x) > 900.0:
+            await get_tree().create_timer(0.25).timeout
+            continue
         shape_node.set_deferred("disabled", true)
         spikes.color = Color(0.82, 0.22, 0.18, 1.0)
         warning.show()
@@ -689,17 +694,18 @@ func _spawn_additional_enemies() -> void:
     # Не создаём поверх них ещё 22 случайных копии: переупорядочиваем готовых
     # врагов по ритму уровня и сохраняем исходную высоту летающих противников.
     var enemies: Array[Node] = get_tree().get_nodes_in_group("enemies")
-    enemies = enemies.filter(func(enemy: Node) -> bool:
-        return enemy.get_parent() == self and enemy is Node2D
-    )
-    enemies.sort_custom(func(a: Node, b: Node) -> bool:
-        return (a as Node2D).position.x < (b as Node2D).position.x
+    var level_enemies: Array[Node2D] = []
+    for enemy: Node in enemies:
+        if enemy.get_parent() == self and enemy is Node2D:
+            level_enemies.append(enemy as Node2D)
+    level_enemies.sort_custom(func(a: Node2D, b: Node2D) -> bool:
+        return a.position.x < b.position.x
     )
 
-    var encounter_x: Array[float] = [1350.0, 4650.0, 7900.0, 11650.0, 15100.0, 17650.0, 18700.0]
-    var count: int = mini(enemies.size(), encounter_x.size())
+    var encounter_x: Array[float] = [1350.0, 3900.0, 7350.0, 11000.0, 14500.0, 17450.0, 18700.0]
+    var count: int = mini(level_enemies.size(), encounter_x.size())
     for i: int in range(count):
-        var enemy: Node2D = enemies[i] as Node2D
+        var enemy: Node2D = level_enemies[i]
         var spawn_y: float = 485.0 if enemy.position.y < 555.0 else 610.0
         var x: float = encounter_x[i]
         # Не ставим наземного врага на саму ловушку/пружину или внутрь разрыва.
