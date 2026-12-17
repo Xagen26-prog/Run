@@ -57,8 +57,8 @@ func _apply_hud_visual_style() -> void:
     var top_edge: ColorRect = ColorRect.new()
     top_edge.name = "HudTopEdge"
     top_edge.color = Color(0.45, 0.88, 1.0, 0.98)
-    top_edge.position = Vector2(0.0, 73.0)
-    top_edge.size = Vector2(1280.0, 3.0)
+    top_edge.position = Vector2(0.0, 101.0)
+    top_edge.size = Vector2(1280.0, 4.0)
     top_edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
     $Panel.add_child(top_edge)
 
