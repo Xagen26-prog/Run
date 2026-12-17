@@ -33,6 +33,7 @@ func _ready() -> void:
 func _build_stage_content() -> void:
     _build_level_geometry()
     _build_ambient_decorations()
+    _build_atmosphere()
     _spawn_additional_enemies()
 
 func _process(delta: float) -> void:
@@ -125,6 +126,133 @@ func _build_ambient_decorations() -> void:
             sparkle_tween.set_ease(Tween.EASE_IN_OUT)
             sparkle_tween.tween_property(sparkle, "modulate:a", 0.18, 0.9 + float(sparkle_index) * 0.25)
             sparkle_tween.tween_property(sparkle, "modulate:a", 0.9, 0.9 + float(sparkle_index) * 0.25)
+
+
+func _build_atmosphere() -> void:
+    var level_index: int = clampi(GameManager.current_level, 1, 10)
+    var accent: Color = _platform_color().lightened(0.24)
+    var dark_accent: Color = _block_color().darkened(0.28)
+    var crystal_biome: bool = level_index in [3, 4, 8, 9, 10]
+
+    for i: int in range(18):
+        var x: float = 260.0 + float(i) * 1240.0
+        var width: float = 95.0 + float((i * 17) % 5) * 22.0
+        var height: float = 130.0 + float((i * 29) % 6) * 34.0
+        var silhouette: Polygon2D = Polygon2D.new()
+        silhouette.name = "DistantLandmark_%02d" % i
+        silhouette.position = Vector2(x, 500.0)
+        silhouette.z_index = -3
+        silhouette.polygon = PackedVector2Array([
+            Vector2(-width * 0.5, 0.0), Vector2(-width * 0.42, -height * 0.55),
+            Vector2(-width * 0.2, -height), Vector2(0.0, -height * 0.72),
+            Vector2(width * 0.18, -height * 0.94), Vector2(width * 0.42, -height * 0.48),
+            Vector2(width * 0.5, 0.0)
+        ])
+        silhouette.color = dark_accent
+        silhouette.color.a = 0.38
+        add_child(silhouette)
+
+        var lit_edge: Line2D = Line2D.new()
+        lit_edge.name = "LandmarkRim"
+        lit_edge.width = 3.0
+        lit_edge.default_color = accent
+        lit_edge.default_color.a = 0.36
+        lit_edge.points = PackedVector2Array([
+            Vector2(-width * 0.2, -height), Vector2(0.0, -height * 0.72),
+            Vector2(width * 0.18, -height * 0.94), Vector2(width * 0.42, -height * 0.48)
+        ])
+        silhouette.add_child(lit_edge)
+
+        if i % 2 == 0:
+            var window_glow: Polygon2D = Polygon2D.new()
+            window_glow.polygon = PackedVector2Array([
+                Vector2(-7.0, -height * 0.48), Vector2(7.0, -height * 0.48),
+                Vector2(7.0, -height * 0.3), Vector2(-7.0, -height * 0.3)
+            ])
+            window_glow.color = accent.lightened(0.22)
+            window_glow.color.a = 0.58
+            silhouette.add_child(window_glow)
+
+    for i: int in range(28):
+        var mote: Polygon2D = Polygon2D.new()
+        mote.name = "AtmosphereMote_%02d" % i
+        var x: float = 180.0 + float((i * 787) % 21400)
+        var y: float = 230.0 + float((i * 137) % 330)
+        var radius: float = 2.0 + float(i % 3)
+        mote.position = Vector2(x, y)
+        mote.z_index = -1
+        mote.polygon = PackedVector2Array([
+            Vector2(0.0, -radius * 1.8), Vector2(radius * 0.7, 0.0),
+            Vector2(0.0, radius * 1.8), Vector2(-radius * 0.7, 0.0)
+        ])
+        mote.color = Color(0.72, 0.94, 1.0, 0.62) if crystal_biome else accent.lightened(0.25)
+        mote.color.a = 0.48
+        add_child(mote)
+        var float_tween: Tween = create_tween()
+        float_tween.set_loops()
+        float_tween.set_trans(Tween.TRANS_SINE)
+        float_tween.set_ease(Tween.EASE_IN_OUT)
+        float_tween.tween_property(mote, "position:y", y - 24.0 - float(i % 4) * 7.0, 1.8 + float(i % 5) * 0.35)
+        float_tween.tween_property(mote, "position:y", y + 18.0, 1.8 + float(i % 5) * 0.35)
+        float_tween.parallel().tween_property(mote, "modulate:a", 0.12, 1.8)
+        float_tween.tween_property(mote, "modulate:a", 0.85, 1.8)
+
+    for i: int in range(9):
+        var x: float = 1350.0 + float(i) * 2380.0
+        var shrine: Node2D = Node2D.new()
+        shrine.name = "BiomeShrine_%02d" % i
+        shrine.position = Vector2(x, FLOOR_Y - 10.0)
+        shrine.z_index = -1
+        add_child(shrine)
+
+        var base: Polygon2D = Polygon2D.new()
+        base.polygon = PackedVector2Array([
+            Vector2(-54, 0), Vector2(-42, -12), Vector2(42, -12),
+            Vector2(54, 0), Vector2(42, 8), Vector2(-42, 8)
+        ])
+        base.color = dark_accent.lightened(0.18)
+        shrine.add_child(base)
+
+        var left_pillar: Polygon2D = Polygon2D.new()
+        left_pillar.polygon = PackedVector2Array([
+            Vector2(-38, -10), Vector2(-31, -76), Vector2(-20, -88),
+            Vector2(-12, -76), Vector2(-15, -10)
+        ])
+        left_pillar.color = accent.darkened(0.28)
+        shrine.add_child(left_pillar)
+
+        var right_pillar: Polygon2D = Polygon2D.new()
+        right_pillar.polygon = PackedVector2Array([
+            Vector2(12, -10), Vector2(15, -76), Vector2(20, -88),
+            Vector2(31, -76), Vector2(38, -10)
+        ])
+        right_pillar.color = accent.darkened(0.28)
+        shrine.add_child(right_pillar)
+
+        var rune: Polygon2D = Polygon2D.new()
+        rune.polygon = PackedVector2Array([
+            Vector2(0, -82), Vector2(15, -58), Vector2(0, -34), Vector2(-15, -58)
+        ])
+        rune.color = accent.lightened(0.4)
+        shrine.add_child(rune)
+
+        var rune_glow: Polygon2D = Polygon2D.new()
+        rune_glow.polygon = PackedVector2Array([
+            Vector2(0, -96), Vector2(25, -58), Vector2(0, -22), Vector2(-25, -58)
+        ])
+        rune_glow.color = accent
+        rune_glow.color.a = 0.12
+        rune_glow.z_index = -1
+        shrine.add_child(rune_glow)
+
+        var shrine_tween: Tween = create_tween()
+        shrine_tween.set_loops()
+        shrine_tween.set_trans(Tween.TRANS_SINE)
+        shrine_tween.set_ease(Tween.EASE_IN_OUT)
+        shrine_tween.tween_property(rune, "scale", Vector2(1.12, 1.12), 1.3)
+        shrine_tween.tween_property(rune, "scale", Vector2.ONE, 1.3)
+        shrine_tween.parallel().tween_property(rune_glow, "modulate:a", 0.72, 1.3)
+        shrine_tween.tween_property(rune_glow, "modulate:a", 0.2, 1.3)
 
 func _build_level_geometry() -> void:
     var old_ground: Node = get_node_or_null("Ground")
