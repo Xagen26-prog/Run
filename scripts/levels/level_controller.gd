@@ -177,35 +177,48 @@ func _create_spike_trap(x: float) -> void:
     trap.collision_layer = 0
     trap.collision_mask = 2
     add_child(trap)
+
     var shape_node: CollisionShape2D = CollisionShape2D.new()
     var shape: RectangleShape2D = RectangleShape2D.new()
     shape.size = Vector2(76.0, 44.0)
     shape_node.shape = shape
     shape_node.disabled = true
     trap.add_child(shape_node)
+
     var spikes: Polygon2D = Polygon2D.new()
     spikes.polygon = PackedVector2Array([Vector2(-38,22),Vector2(-29,-18),Vector2(-19,22),Vector2(-10,-22),Vector2(0,22),Vector2(10,-22),Vector2(19,22),Vector2(29,-18),Vector2(38,22)])
     spikes.color = Color(0.82, 0.22, 0.18, 1.0)
     trap.add_child(spikes)
+
     var warning: Polygon2D = Polygon2D.new()
     warning.polygon = PackedVector2Array([Vector2(-38,-27),Vector2(38,-27),Vector2(38,-23),Vector2(-38,-23)])
     warning.color = Color(1.0, 0.75, 0.2, 0.9)
     trap.add_child(warning)
-    var blink: Tween = create_tween()
-    blink.set_loops(3)
-    blink.tween_property(warning, "modulate:a", 0.15, 0.12)
-    blink.tween_property(warning, "modulate:a", 1.0, 0.12)
-    get_tree().create_timer(0.72).timeout.connect(func() -> void:
+
+    trap.body_entered.connect(_on_spike_body_entered.bind(trap))
+    _run_spike_trap_cycle(trap, shape_node, spikes, warning)
+
+func _run_spike_trap_cycle(trap: Area2D, shape_node: CollisionShape2D, spikes: Polygon2D, warning: Polygon2D) -> void:
+    while is_instance_valid(trap):
+        shape_node.set_deferred("disabled", true)
+        spikes.color = Color(0.82, 0.22, 0.18, 1.0)
+        warning.show()
+        warning.modulate.a = 1.0
+        var blink: Tween = create_tween()
+        blink.set_loops(3)
+        blink.tween_property(warning, "modulate:a", 0.15, 0.12)
+        blink.tween_property(warning, "modulate:a", 1.0, 0.12)
+        await get_tree().create_timer(0.72).timeout
         if not is_instance_valid(trap):
             return
+        warning.hide()
         shape_node.set_deferred("disabled", false)
-        trap.body_entered.connect(_on_spike_body_entered.bind(trap))
-    )
-    get_tree().create_timer(2.6).timeout.connect(func() -> void:
-        if is_instance_valid(trap):
-            shape_node.set_deferred("disabled", true)
-            spikes.color = Color(0.35, 0.38, 0.42, 0.75)
-    )
+        await get_tree().create_timer(1.4).timeout
+        if not is_instance_valid(trap):
+            return
+        shape_node.set_deferred("disabled", true)
+        spikes.color = Color(0.35, 0.38, 0.42, 0.75)
+        await get_tree().create_timer(1.2).timeout
 
 func _on_spike_body_entered(body: Node2D, trap: Area2D) -> void:
     if body is RunnerPlayer:
