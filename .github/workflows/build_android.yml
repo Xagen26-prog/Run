@@ -56,7 +56,11 @@ jobs:
           EOF
       - name: Export debug APK
         if: github.event_name == 'pull_request' || !startsWith(github.ref, 'refs/tags/')
-        run: mkdir -p build && godot --headless --path . --editor --quit --verbose && godot --headless --path . --export-debug "Android" build/Run-debug.apk --verbose 2>&1 | tee build-export.log
+        run: |
+          set -o pipefail
+          mkdir -p build
+          godot --headless --path . --editor --quit --verbose
+          godot --headless --path . --export-debug "Android" build/Run-debug.apk --verbose 2>&1 | tee build-export.log
       - name: Configure release signing
         if: startsWith(github.ref, 'refs/tags/')
         env:
@@ -76,6 +80,7 @@ jobs:
         with:
           name: Run-Android-${{ github.ref_name }}
           path: build/*.apk
+          if-no-files-found: error
       - name: Attach APK to GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
