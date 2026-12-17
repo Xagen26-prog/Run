@@ -92,11 +92,11 @@ func _physics_process(delta: float) -> void:
         dash_charges = 2 if GameManager.has_upgrade("double_dash") else 1
         combo = 0
 
-    if arena_mode:
-        velocity.x = 0.0
-    elif knockback_timer > 0.0:
+    if knockback_timer > 0.0:
         knockback_timer = maxf(knockback_timer - delta, 0.0)
         velocity.x = knockback_direction * KNOCKBACK_SPEED
+    elif arena_mode:
+        velocity.x = 0.0
     else:
         var forward: float = -1.0 if invert_controls else 1.0
         velocity.x = RUN_SPEED * run_speed_multiplier * forward + wind_force
