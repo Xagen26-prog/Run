@@ -14,6 +14,10 @@ var bob_offset: float = 0.0
 var coin_glow: Polygon2D
 
 func _ready() -> void:
+    z_index = 12
+    visual.z_index = 1
+    visual.visible = true
+    visual.modulate = Color.WHITE
     base_y = position.y
     body_entered.connect(_on_body_entered)
     _build_coin_glow()
