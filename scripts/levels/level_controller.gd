@@ -461,7 +461,7 @@ func _run_spike_trap_cycle(trap: Area2D, shape_node: CollisionShape2D, spikes: P
         spikes.color = Color(0.82, 0.22, 0.18, 1.0)
         spikes.position.y = 9.0
         warning.show()
-        warning_glow.color.a = 0.22
+        warning_glow.color = Color(1.0, 0.24, 0.12, 0.22)
         left_marker.show()
         right_marker.show()
         warning.modulate.a = 1.0
