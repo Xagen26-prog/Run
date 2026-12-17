@@ -60,8 +60,10 @@ func _build_boss_visuals() -> void:
 
     var crown: Polygon2D = Polygon2D.new()
     crown.polygon = PackedVector2Array([Vector2(-48, -54), Vector2(-40, -91), Vector2(-18, -67), Vector2(0, -101), Vector2(18, -67), Vector2(40, -91), Vector2(48, -54)])
-    crown.color = (visual as CanvasItem).self_modulate if visual is CanvasItem else Color(0.9, 0.75, 0.35, 1.0)
-    crown.color = crown.color.lightened(0.24)
+    var boss_base_color: Color = Color(0.9, 0.75, 0.35, 1.0)
+    if visual is Polygon2D:
+        boss_base_color = (visual as Polygon2D).color
+    crown.color = boss_base_color.lightened(0.24)
     face.add_child(crown)
 
     var eye_glow: Polygon2D = Polygon2D.new()
