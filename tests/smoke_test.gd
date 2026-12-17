@@ -1,4 +1,4 @@
-extends SceneTree
+extends Node
 
 const SCENE_PATHS: Array[String] = [
     "res://scenes/Level1.tscn",
@@ -78,15 +78,15 @@ const SCENE_PATHS: Array[String] = [
     "res://scenes/Victory.tscn"
 ]
 
-func _initialize() -> void:
+func _ready() -> void:
     _run_smoke_tests()
 
 func _run_smoke_tests() -> void:
     var failed: int = 0
-    var game_manager: Node = root.get_node_or_null("GameManager")
+    var game_manager: Node = get_tree().root.get_node_or_null("GameManager")
     if game_manager == null:
         push_error("Smoke test: автозагрузка GameManager недоступна")
-        quit(1)
+        get_tree().quit(1)
         return
     for scene_path: String in SCENE_PATHS:
         var packed_scene: PackedScene = load(scene_path) as PackedScene
@@ -98,7 +98,7 @@ func _run_smoke_tests() -> void:
         if scene_path.begins_with("res://scenes/Level"):
             var level_number: int = int(scene_path.get_file().trim_prefix("Level").trim_suffix(".tscn"))
             game_manager.set("current_level", level_number)
-            root.add_child(instance)
+            get_tree().root.add_child(instance)
             if instance.get_node_or_null("Player") == null:
                 push_error("В уровне нет Player: " + scene_path)
                 failed += 1
@@ -122,7 +122,7 @@ func _run_smoke_tests() -> void:
             if ground_segments < 6 or air_platforms < 16 or stone_blocks < 12:
                 push_error("Не хватает геометрии уровня: " + scene_path)
                 failed += 1
-            if get_nodes_in_group("enemies").size() < 25:
+            if get_tree().get_nodes_in_group("enemies").size() < 25:
                 push_error("На уровне недостаточно врагов: " + scene_path)
                 failed += 1
 
@@ -147,13 +147,13 @@ func _run_smoke_tests() -> void:
                 push_error("Босс не получает урон: " + scene_path)
                 failed += 1
 
-            root.remove_child(instance)
+            get_tree().root.remove_child(instance)
             instance.free()
         else:
             instance.free()
     if failed > 0:
         push_error("Проверка сцен завершилась с ошибками: %d" % failed)
-        quit(1)
+        get_tree().quit(1)
         return
     print("Smoke test OK: проверено сцен: %d" % SCENE_PATHS.size())
-    quit(0)
+    get_tree().quit(0)
