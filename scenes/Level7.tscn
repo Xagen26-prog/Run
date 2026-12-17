@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/ReefJelly.tscn" id="2"]
@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://scenes/Coin.tscn" id="12"]
 [ext_resource type="PackedScene" path="res://scenes/GrapplePoint.tscn" id="13"]
 [ext_resource type="Texture2D" path="res://assets/sprites/backgrounds/water.svg" id="14"]
+[ext_resource type="PackedScene" path="res://scenes/WeatherOverlay.tscn" id="15"]
 
 [sub_resource type="RectangleShape2D" id="ground_shape"]
 size = Vector2(22000, 100)
@@ -110,3 +111,7 @@ position = Vector2(11000, 210)
 [node name="GrapplePoint3" parent="." instance=ExtResource("13")]
 position = Vector2(17000, 280)
 
+
+[node name="WeatherOverlay" parent="." instance=ExtResource("15")]
+effect_mode = 2
+intensity = 0.28
