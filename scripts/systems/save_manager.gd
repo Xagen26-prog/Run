@@ -1,9 +1,8 @@
 extends Node
-class_name SaveManager
 
 const SAVE_FILE: String = "user://save.json"
 
-static func write_data(data: Dictionary) -> bool:
+func write_data(data: Dictionary) -> bool:
     var file: FileAccess = FileAccess.open(SAVE_FILE, FileAccess.WRITE)
     if file == null:
         return false
@@ -11,7 +10,7 @@ static func write_data(data: Dictionary) -> bool:
     file.close()
     return true
 
-static func read_data() -> Dictionary:
+func read_data() -> Dictionary:
     if not FileAccess.file_exists(SAVE_FILE):
         return {}
     var file: FileAccess = FileAccess.open(SAVE_FILE, FileAccess.READ)
