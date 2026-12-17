@@ -10,6 +10,7 @@ var value_label: Label
 var saved_ui_scale: float = 1.0
 
 func _ready() -> void:
+    process_mode = Node.PROCESS_MODE_ALWAYS
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     _build_interface()
     _load_settings()
@@ -157,4 +158,8 @@ func _save_and_return() -> void:
     _return_to_menu()
 
 func _return_to_menu() -> void:
-    get_tree().change_scene_to_file("res://scenes/MainMenu.tscn")
+    var destination: String = GameManager.settings_return_scene
+    GameManager.settings_return_scene = ""
+    if destination.is_empty() or not ResourceLoader.exists(destination):
+        destination = "res://scenes/MainMenu.tscn"
+    get_tree().change_scene_to_file(destination)
