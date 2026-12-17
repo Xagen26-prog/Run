@@ -95,8 +95,121 @@ func _build_level_geometry() -> void:
     for i: int in range(6):
         var moving_x: float = [2350.0, 4450.0, 7750.0, 11450.0, 14950.0, 18050.0][i]
         _create_moving_platform(moving_x + shift * (1.0 if i % 2 == 0 else -1.0), 470.0 if i % 2 == 0 else 445.0, 78.0 + float(i % 3) * 12.0)
+    for crumble_x: float in [2950.0, 6250.0, 9550.0, 13050.0, 16650.0]:
+        _create_crumble_platform(crumble_x + shift * 0.3, 465.0)
+
+    for trap_x: float in [1550.0, 5550.0, 9100.0, 12050.0, 15850.0, 18450.0]:
+        _create_spike_trap(trap_x + shift * 0.25)
+
+    var secret_scene: PackedScene = preload("res://scenes/SecretCoinZone.tscn")
+    for secret_x: float in [2500.0, 7350.0, 10950.0, 15050.0, 17850.0]:
+        var secret: Area2D = secret_scene.instantiate() as Area2D
+        add_child(secret)
+        secret.global_position = Vector2(secret_x + shift * 0.2, 405.0)
 
 
+
+
+
+func _create_crumble_platform(x: float, y: float) -> void:
+    var platform: StaticBody2D = StaticBody2D.new()
+    platform.name = "CrumblePlatform_%d" % int(x)
+    platform.position = Vector2(x, y)
+    platform.collision_layer = 1
+    platform.collision_mask = 0
+    add_child(platform)
+    var collision: CollisionShape2D = CollisionShape2D.new()
+    var rectangle: RectangleShape2D = RectangleShape2D.new()
+    rectangle.size = Vector2(142.0, 22.0)
+    collision.shape = rectangle
+    collision.one_way_collision = true
+    platform.add_child(collision)
+    var art: Polygon2D = Polygon2D.new()
+    art.polygon = PackedVector2Array([Vector2(-71,-11),Vector2(71,-11),Vector2(65,11),Vector2(-65,11)])
+    art.color = Color(0.65, 0.43, 0.24, 1.0)
+    platform.add_child(art)
+    var cracks: Polygon2D = Polygon2D.new()
+    cracks.polygon = PackedVector2Array([Vector2(-35,-8),Vector2(-25,0),Vector2(-31,8),Vector2(-27,9),Vector2(-18,0),Vector2(-24,-8),Vector2(15,-8),Vector2(8,-1),Vector2(19,8),Vector2(23,7),Vector2(14,-1),Vector2(22,-8)])
+    cracks.color = Color(0.22, 0.13, 0.09, 0.85)
+    platform.add_child(cracks)
+    var trigger: Area2D = Area2D.new()
+    trigger.position = Vector2(0, -8)
+    trigger.collision_layer = 0
+    trigger.collision_mask = 2
+    platform.add_child(trigger)
+    var trigger_shape: CollisionShape2D = CollisionShape2D.new()
+    var trigger_rect: RectangleShape2D = RectangleShape2D.new()
+    trigger_rect.size = Vector2(150.0, 42.0)
+    trigger_shape.shape = trigger_rect
+    trigger.add_child(trigger_shape)
+    trigger.body_entered.connect(_on_crumble_touched.bind(platform, collision, art, cracks, trigger))
+
+func _on_crumble_touched(body: Node2D, platform: StaticBody2D, collision: CollisionShape2D, art: Polygon2D, cracks: Polygon2D, trigger: Area2D) -> void:
+    if not body is RunnerPlayer or bool(platform.get_meta("crumbling", false)):
+        return
+    platform.set_meta("crumbling", true)
+    var shake: Tween = create_tween()
+    shake.tween_property(platform, "position:x", platform.position.x + 4.0, 0.045)
+    shake.tween_property(platform, "position:x", platform.position.x - 4.0, 0.045)
+    shake.tween_property(platform, "position:x", platform.position.x, 0.045)
+    get_tree().create_timer(0.42).timeout.connect(func() -> void:
+        if not is_instance_valid(platform):
+            return
+        collision.set_deferred("disabled", true)
+        art.hide()
+        cracks.hide()
+        trigger.set_deferred("monitoring", false)
+        get_tree().create_timer(2.8).timeout.connect(func() -> void:
+            if not is_instance_valid(platform):
+                return
+            art.show()
+            cracks.show()
+            collision.set_deferred("disabled", false)
+            trigger.set_deferred("monitoring", true)
+            platform.set_meta("crumbling", false)
+        )
+    )
+
+func _create_spike_trap(x: float) -> void:
+    var trap: Area2D = Area2D.new()
+    trap.name = "SpikeTrap_%d" % int(x)
+    trap.position = Vector2(x, FLOOR_Y - 22.0)
+    trap.collision_layer = 0
+    trap.collision_mask = 2
+    add_child(trap)
+    var shape_node: CollisionShape2D = CollisionShape2D.new()
+    var shape: RectangleShape2D = RectangleShape2D.new()
+    shape.size = Vector2(76.0, 44.0)
+    shape_node.shape = shape
+    shape_node.disabled = true
+    trap.add_child(shape_node)
+    var spikes: Polygon2D = Polygon2D.new()
+    spikes.polygon = PackedVector2Array([Vector2(-38,22),Vector2(-29,-18),Vector2(-19,22),Vector2(-10,-22),Vector2(0,22),Vector2(10,-22),Vector2(19,22),Vector2(29,-18),Vector2(38,22)])
+    spikes.color = Color(0.82, 0.22, 0.18, 1.0)
+    trap.add_child(spikes)
+    var warning: Polygon2D = Polygon2D.new()
+    warning.polygon = PackedVector2Array([Vector2(-38,-27),Vector2(38,-27),Vector2(38,-23),Vector2(-38,-23)])
+    warning.color = Color(1.0, 0.75, 0.2, 0.9)
+    trap.add_child(warning)
+    var blink: Tween = create_tween()
+    blink.set_loops(3)
+    blink.tween_property(warning, "modulate:a", 0.15, 0.12)
+    blink.tween_property(warning, "modulate:a", 1.0, 0.12)
+    get_tree().create_timer(0.72).timeout.connect(func() -> void:
+        if not is_instance_valid(trap):
+            return
+        shape_node.set_deferred("disabled", false)
+        trap.body_entered.connect(_on_spike_body_entered.bind(trap))
+    )
+    get_tree().create_timer(2.6).timeout.connect(func() -> void:
+        if is_instance_valid(trap):
+            shape_node.set_deferred("disabled", true)
+            spikes.color = Color(0.35, 0.38, 0.42, 0.75)
+    )
+
+func _on_spike_body_entered(body: Node2D, trap: Area2D) -> void:
+    if body is RunnerPlayer:
+        (body as RunnerPlayer).take_damage(1, trap.global_position)
 
 func _create_moving_platform(x: float, y: float, travel: float) -> void:
     var platform: AnimatableBody2D = AnimatableBody2D.new()
