@@ -1,10 +1,22 @@
 extends BaseEnemy
 class_name MeadowPlant
 
+const PROJECTILE_SCENE: PackedScene = preload("res://scenes/EnemyProjectile.tscn")
+
 enum State { HIDDEN, AIM, FIRE, COOLDOWN }
 signal seed_fired(origin: Vector2, target: Vector2)
 var state: State = State.HIDDEN
 var timer: float = 0.0
+
+func _ready() -> void:
+    super._ready()
+    seed_fired.connect(_spawn_seed)
+
+func _spawn_seed(origin: Vector2, target: Vector2) -> void:
+    var projectile: EnemyProjectile = PROJECTILE_SCENE.instantiate() as EnemyProjectile
+    projectile.global_position = origin
+    projectile.direction = (target - origin).normalized()
+    get_tree().current_scene.add_child(projectile)
 
 func _move_ai(delta: float) -> void:
     velocity.x = 0.0
