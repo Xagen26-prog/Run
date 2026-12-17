@@ -1,6 +1,8 @@
 extends BaseBoss
 class_name BiomeBoss
 
+const HAZARD_SCENE: PackedScene = preload("res://scenes/BossHazard.tscn")
+
 enum Archetype { SAND, CAVE, ICE, MAGMA, CLOCKWORK, KRAKEN, STORM, VIRUS, COSMIC }
 @export var archetype: Archetype = Archetype.SAND
 @export var phase_attack_scale: float = 1.0
@@ -14,6 +16,7 @@ func _ready() -> void:
     max_health = 18
     attack_interval = 1.65
     super._ready()
+    arena_hazard_requested.connect(_spawn_hazard)
 
 func _boss_ai(delta: float) -> void:
     state_clock += delta
@@ -43,6 +46,12 @@ func _boss_ai(delta: float) -> void:
             _virus_attack()
         Archetype.COSMIC:
             _cosmic_attack()
+
+func _spawn_hazard(kind: String, origin: Vector2) -> void:
+    var hazard: BossArenaHazard = HAZARD_SCENE.instantiate() as BossArenaHazard
+    hazard.global_position = origin + Vector2(-85.0, -20.0)
+    hazard.speed += float(phase - 1) * 55.0
+    get_tree().current_scene.add_child(hazard)
 
 func _telegraph(name: String, hazard: String) -> void:
     telegraph_changed.emit(name)
