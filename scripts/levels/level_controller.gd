@@ -779,9 +779,10 @@ func _spawn_additional_enemies() -> void:
                 break
             x += 180.0
         if not found_lane:
-            # Не телепортируем врага в ловушку или арену босса:
-            # оставляем его на исходной точке, заданной сценой биома.
-            x = enemy.position.x
+            # Безопасной позиции нет: не оставляем врага в исходной точке,
+            # которая может пересекаться с ловушкой или препятствием.
+            enemy.queue_free()
+            continue
         enemy.global_position = Vector2(x, spawn_y)
         occupied_positions.append(Vector2(x, spawn_y))
         previous_spawn_x = x
