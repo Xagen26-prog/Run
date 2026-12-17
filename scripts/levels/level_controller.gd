@@ -43,6 +43,10 @@ func _continue_after_upgrade() -> void:
         get_tree().change_scene_to_file("res://scenes/Level%d.tscn" % GameManager.current_level)
     else:
         get_tree().change_scene_to_file("res://scenes/Victory.tscn")
+    if GameManager.current_level <= 10:
+        get_tree().change_scene_to_file("res://scenes/Level%d.tscn" % GameManager.current_level)
+    else:
+        get_tree().change_scene_to_file("res://scenes/Victory.tscn")
 
 func _on_player_died() -> void:
     get_tree().paused = true
