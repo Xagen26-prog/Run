@@ -1,16 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
 <defs>
- <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6bb8ed"/><stop offset="1" stop-color="#e9f4c4"/></linearGradient>
- <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#527e59"/><stop offset="1" stop-color="#31543b"/></linearGradient>
- <radialGradient id="glow"><stop stop-color="#f8d66d" stop-opacity=".5"/><stop offset="1" stop-color="#f8d66d" stop-opacity="0"/></radialGradient>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4c9bd4"/><stop offset=".58" stop-color="#a9d8e6"/><stop offset="1" stop-color="#f6e8b6"/></linearGradient>
+ <linearGradient id="mountain" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#829eaa"/><stop offset="1" stop-color="#547d79"/></linearGradient>
+ <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8fbd78"/><stop offset="1" stop-color="#477d50"/></linearGradient>
+ <linearGradient id="earth" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#527e4c"/><stop offset="1" stop-color="#294d39"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#fff5c2" stop-opacity=".85"/><stop offset="1" stop-color="#fff5c2" stop-opacity="0"/></radialGradient>
+ <linearGradient id="cloud" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d8e8e8"/></linearGradient>
 </defs>
 <rect width="1280" height="720" fill="url(#sky)"/>
-<circle cx="1010" cy="145" r="170" fill="url(#glow)"/>
-<circle cx="1010" cy="145" r="48" fill="#f8d66d" opacity=".72"/>
-<path d="M0 455 Q150 350 310 440 T640 415 T960 435 T1280 390 V720 H0Z" fill="#8ab7a0" opacity=".78"/>
-<path d="M0 520 Q170 410 340 510 T680 475 T1010 500 T1280 455 V720 H0Z" fill="#527e59" opacity=".9"/>
-<path d="M0 585 Q170 500 360 570 T720 545 T1050 570 T1280 535 V720 H0Z" fill="url(#ground)"/>
-<g fill="#31543b"><path d="M130 500 L150 330 L170 500Z M115 425 L150 285 L185 425Z M1080 500 L1110 300 L1140 500Z M1065 420 L1110 250 L1155 420Z"/><rect x="144" y="470" width="12" height="65" fill="#503d30"/><rect x="1104" y="465" width="12" height="70" fill="#503d30"/></g>
-<path d="M0 645 Q180 610 360 646 T720 630 T1080 650 T1280 625 V720 H0Z" fill="#31543b"/>
-<g fill="#f8d66d" opacity=".55"><circle cx="80" cy="540" r="4"/><circle cx="410" cy="510" r="3"/><circle cx="790" cy="570" r="5"/><circle cx="1210" cy="535" r="3"/></g>
+<circle cx="1010" cy="145" r="205" fill="url(#sun)"/>
+<circle cx="1010" cy="145" r="48" fill="#fff0ad"/>
+<g fill="url(#cloud)" opacity=".82">
+ <path d="M95 170 Q105 143 137 151 Q153 116 190 135 Q218 111 245 144 Q279 141 286 170Z"/>
+ <path d="M600 112 Q610 91 635 98 Q650 70 682 89 Q706 70 729 98 Q758 95 766 116Z"/>
+ <path d="M1090 260 Q1100 239 1126 245 Q1141 216 1171 235 Q1194 216 1214 242 Q1240 239 1248 260Z"/>
+</g>
+<path d="M0 430 L120 310 L205 385 L330 260 L470 415 L605 300 L760 425 L890 285 L1035 415 L1150 300 L1280 420 V720 H0Z" fill="url(#mountain)" opacity=".68"/>
+<path d="M0 475 Q140 385 270 455 T530 440 T790 455 T1050 430 T1280 450 V720 H0Z" fill="#739e78"/>
+<path d="M0 520 Q145 420 300 500 T610 475 T920 500 T1280 460 V720 H0Z" fill="url(#hill)"/>
+<g opacity=".9">
+ <path d="M80 520 L120 350 L160 520Z M110 470 L120 325 L130 470Z" fill="#315d45"/>
+ <path d="M180 535 L225 365 L270 535Z M210 480 L225 335 L240 480Z" fill="#3c704d"/>
+ <path d="M1030 520 L1075 340 L1120 520Z M1060 470 L1075 315 L1090 470Z" fill="#315d45"/>
+ <path d="M1130 535 L1175 370 L1220 535Z" fill="#3c704d"/>
+ <g fill="#76513a"><rect x="115" y="475" width="11" height="70"/><rect x="220" y="485" width="12" height="65"/><rect x="1070" y="470" width="12" height="75"/><rect x="1170" y="485" width="12" height="65"/></g>
+</g>
+<g opacity=".78" fill="#d6e3c5">
+ <path d="M430 475 V365 H470 V475Z M420 365 L450 320 L480 365Z"/>
+ <path d="M475 475 V390 H505 V475Z M468 390 L490 355 L512 390Z"/>
+ <path d="M810 470 V350 H850 V470Z M800 350 L830 305 L860 350Z"/>
+</g>
+<path d="M0 585 Q170 515 350 575 T700 555 T1030 575 T1280 545 V720 H0Z" fill="url(#earth)"/>
+<path d="M0 640 Q180 605 360 640 T720 625 T1080 642 T1280 620 V720 H0Z" fill="#294d39"/>
+<g stroke-linecap="round">
+ <g stroke="#c5db83" stroke-width="4"><path d="M55 650 l-9 -24 M62 652 l9 -30 M92 650 l-2 -22 M350 640 l-10 -25 M362 642 l8 -27 M690 650 l-7 -26 M705 649 l12 -23 M980 650 l-6 -28 M995 650 l12 -23 M1215 645 l-7 -24"/></g>
+ <g fill="#f3d779"><circle cx="75" cy="610" r="4"/><circle cx="385" cy="590" r="4"/><circle cx="760" cy="615" r="5"/><circle cx="1125" cy="590" r="4"/></g>
+ <g fill="#e9a6a0"><circle cx="105" cy="625" r="3"/><circle cx="410" cy="620" r="3"/><circle cx="825" cy="600" r="3"/><circle cx="1180" cy="620" r="3"/></g>
+</g>
 </svg>
