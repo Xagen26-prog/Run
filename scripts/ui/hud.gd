@@ -10,6 +10,7 @@ class_name RunnerHUD
 @onready var pause_panel: Control = $PausePanel
 @onready var resume_button: Button = $PausePanel/Panel/Content/Resume
 @onready var menu_button: Button = $PausePanel/Panel/Content/Menu
+@onready var oxygen_label: Label = $Panel/Oxygen
 
 func _ready() -> void:
     process_mode = Node.PROCESS_MODE_ALWAYS
@@ -27,6 +28,12 @@ func _ready() -> void:
     _update_coins(GameManager.coins)
     boss_bar.hide()
     boss_label.hide()
+    oxygen_label.hide()
+    var level_root: Node = get_tree().current_scene
+    if level_root is BiomeLevelController and (level_root as BiomeLevelController).biome == BiomeLevelController.Biome.WATER:
+        oxygen_label.show()
+        (level_root as BiomeLevelController).oxygen_changed.connect(_update_oxygen)
+        _update_oxygen((level_root as BiomeLevelController).oxygen)
     var bosses: Array[Node] = get_tree().get_nodes_in_group("bosses")
     if not bosses.is_empty() and bosses[0] is BaseBoss:
         var boss: BaseBoss = bosses[0] as BaseBoss
@@ -44,6 +51,9 @@ func _update_score(value: int) -> void:
 
 func _update_coins(value: int) -> void:
     coins_label.text = "Монеты: %d" % value
+
+func _update_oxygen(value: float) -> void:
+    oxygen_label.text = "Кислород: %d%%" % int(value)
 
 func _on_boss_attack(attack_name: String) -> void:
     boss_label.text = "БОСС — " + attack_name
