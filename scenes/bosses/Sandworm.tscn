@@ -1,0 +1,20 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/bosses/biome_boss.gd" id="1"]
+
+[sub_resource type="RectangleShape2D" id="boss_shape"]
+size = Vector2(150, 125)
+
+[node name="Sandworm" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 3
+script = ExtResource("1")
+archetype = 0
+phase_attack_scale = 1
+
+[node name="Visual" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-75,-55, -45,-85, 45,-85, 75,-55, 65,55, -65,55)
+color = Color(0.7,0.46,0.2,1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("boss_shape")
