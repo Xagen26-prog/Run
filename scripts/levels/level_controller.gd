@@ -715,18 +715,44 @@ func _spawn_additional_enemies() -> void:
         # Прежний порог 555 px ошибочно поднимал часть наземных врагов в воздух.
         var spawn_y: float = clampf(enemy.position.y, 360.0, FLOOR_Y - 34.0)
         var x: float = encounter_x[i]
-        # Не ставим наземного врага на саму ловушку/пружину или внутрь разрыва.
-        if x > 3300.0 and x < 3470.0:
-            x = 3650.0
-        if x > 6750.0 and x < 6940.0:
-            x = 7100.0
-        if x > 10150.0 and x < 10340.0:
-            x = 10500.0
-        if x > 13700.0 and x < 13890.0:
-            x = 14050.0
-        if x > 17100.0 and x < 17300.0:
-            x = 17450.0
+        # Сдвигаем противника с опасных зон и точек установки механик.
+        # Небольшой шаг вперёд сохраняет порядок столкновений по ходу уровня.
+        var attempts: int = 0
+        while attempts < 8 and not _is_enemy_spawn_lane_clear(x):
+            x += 230.0
+            attempts += 1
+        x = clampf(x, 650.0, BOSS_TRIGGER_X - 520.0)
         enemy.global_position = Vector2(x, spawn_y)
+
+func _is_enemy_spawn_lane_clear(x: float) -> bool:
+    var level_index: int = clampi(GameManager.current_level, 1, 10)
+    var shift: float = float((level_index - 1) % 4) * 90.0
+    var gap_centers: Array[float] = [
+        3385.0 + shift, 6845.0 - shift, 10245.0 + shift,
+        13795.0 - shift, 17200.0 + shift
+    ]
+    for center: float in gap_centers:
+        if absf(x - center) < 260.0:
+            return false
+
+    var trap_positions: Array[float] = [
+        2250.0 + shift * 0.18, 5050.0 - shift * 0.18,
+        8650.0 + shift * 0.18, 11900.0 - shift * 0.18,
+        15150.0 + shift * 0.18, 18150.0 - shift * 0.18
+    ]
+    for trap_x: float in trap_positions:
+        if absf(x - trap_x) < 210.0:
+            return false
+
+    var spring_positions: Array[float] = [
+        3150.0 + shift * 0.5, 6600.0 + shift * 0.5,
+        10000.0 + shift * 0.5, 13550.0 + shift * 0.5,
+        16950.0 + shift * 0.5
+    ]
+    for spring_x: float in spring_positions:
+        if absf(x - spring_x) < 180.0:
+            return false
+    return true
 
 func _on_boss_defeated() -> void:
     GameManager.add_score(1000)
