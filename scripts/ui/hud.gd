@@ -5,6 +5,8 @@ class_name RunnerHUD
 @onready var score_label: Label = $Panel/Score
 @onready var coins_label: Label = $Panel/Coins
 @onready var pause_button: Button = $Panel/Pause
+@onready var boss_bar: ProgressBar = $Panel/BossBar
+@onready var boss_label: Label = $Panel/BossLabel
 
 func _ready() -> void:
     process_mode = Node.PROCESS_MODE_ALWAYS
@@ -15,6 +17,15 @@ func _ready() -> void:
     _update_health(GameManager.health)
     _update_score(GameManager.score)
     _update_coins(GameManager.coins)
+    boss_bar.hide()
+    boss_label.hide()
+    var bosses: Array[Node] = get_tree().get_nodes_in_group("bosses")
+    if not bosses.is_empty() and bosses[0] is BaseBoss:
+        var boss: BaseBoss = bosses[0] as BaseBoss
+        boss.health_changed.connect(_update_boss_health)
+        boss_label.text = boss.boss_name
+        boss_bar.max_value = boss.max_health
+        _update_boss_health(boss.health, boss.max_health)
 
 func _update_health(value: int) -> void:
     health_label.text = "♥ %d" % value
@@ -24,6 +35,12 @@ func _update_score(value: int) -> void:
 
 func _update_coins(value: int) -> void:
     coins_label.text = "Монеты: %d" % value
+
+func _update_boss_health(current: int, maximum: int) -> void:
+    boss_label.show()
+    boss_bar.show()
+    boss_bar.max_value = maximum
+    boss_bar.value = current
 
 func _toggle_pause() -> void:
     GameManager.is_paused = not GameManager.is_paused
