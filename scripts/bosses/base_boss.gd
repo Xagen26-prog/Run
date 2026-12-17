@@ -2,6 +2,7 @@ extends CharacterBody2D
 class_name BaseBoss
 
 signal health_changed(current: int, maximum: int)
+signal attack_telegraphed(attack_name: String)
 signal defeated
 
 const GRAVITY: float = 1400.0
