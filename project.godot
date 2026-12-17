@@ -3,7 +3,7 @@ config_version=5
 
 [application]
 config/name="Run"
-run/main_scene="res://scenes/Main.tscn"
+run/main_scene="res://scenes/MainMenu.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 config/description="2D auto-runner для Android"
 
@@ -23,6 +23,8 @@ environment/defaults/default_clear_color=Color(0.08, 0.12, 0.18, 1)
 
 [autoload]
 GameManager="*res://scripts/systems/game_manager.gd"
+LevelLoader="*res://scripts/systems/level_loader.gd"
+AudioManager="*res://scripts/systems/audio_manager.gd"
 
 [input]
 jump={
