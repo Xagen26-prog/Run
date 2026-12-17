@@ -16,3 +16,19 @@ color = Color(0.3, 0.9, 0.35, 1)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("shape")
+
+[node name="Highlight" type="Polygon2D" parent="Visual"]
+polygon = PackedVector2Array(-14, -17, -8, -25, 4, -25, 12, -18, 3, -20, -7, -20)
+color = Color(0.82, 1, 0.72, 0.9)
+
+[node name="Eyes" type="Polygon2D" parent="Visual"]
+polygon = PackedVector2Array(-13, -9, -7, -14, -2, -9, -3, -3, -10, -3, 5, -9, 11, -14, 16, -9, 15, -3, 8, -3)
+color = Color(0.98, 1, 0.92, 1)
+
+[node name="Pupils" type="Polygon2D" parent="Visual"]
+polygon = PackedVector2Array(-9, -10, -5, -10, -5, -5, -9, -5, 9, -10, 13, -10, 13, -5, 9, -5)
+color = Color(0.05, 0.12, 0.16, 1)
+
+[node name="Mouth" type="Polygon2D" parent="Visual"]
+polygon = PackedVector2Array(-5, 5, 0, 8, 6, 5, 3, 12, -2, 12)
+color = Color(0.12, 0.25, 0.18, 1)
