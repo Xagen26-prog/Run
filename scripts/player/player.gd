@@ -88,12 +88,12 @@ func _process(delta: float) -> void:
     if not is_on_floor():
         visual.position.y = -2.0
         visual.rotation = lerpf(visual.rotation, -0.07 if velocity.x >= 0.0 else 0.07, minf(delta * 8.0, 1.0))
-        visual.scale = visual.scale.lerp(Vector2(0.62, 0.66), minf(delta * 10.0, 1.0))
+        visual.scale = visual.scale.lerp(Vector2(0.72, 0.76), minf(delta * 10.0, 1.0))
         return
     var run_wave: float = sin(animation_clock * 15.0)
     visual.position.y = -absf(run_wave) * 2.4
     visual.rotation = run_wave * 0.025
-    visual.scale = Vector2(0.62 + run_wave * 0.012, 0.62 - run_wave * 0.012)
+    visual.scale = Vector2(0.72 + run_wave * 0.014, 0.72 - run_wave * 0.014)
 
 func _physics_process(delta: float) -> void:
     if slow_motion_active:
@@ -279,7 +279,7 @@ func start_slide() -> void:
 
 func _end_slide() -> void:
     sliding = false
-    visual.scale = Vector2(0.62, 0.62)
+    visual.scale = Vector2(0.72, 0.72)
     visual.position = Vector2.ZERO
     hitbox.scale.y = 1.0
     hitbox.position.y = 0.0
