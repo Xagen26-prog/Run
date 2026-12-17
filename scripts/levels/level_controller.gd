@@ -28,6 +28,9 @@ func _ready() -> void:
     camera.position_smoothing_enabled = false
     camera.make_current()
     camera.global_position = Vector2(player.global_position.x + 360.0, 490.0)
+    call_deferred("_build_stage_content")
+
+func _build_stage_content() -> void:
     _build_level_geometry()
     _spawn_additional_enemies()
 
