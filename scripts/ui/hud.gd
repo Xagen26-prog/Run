@@ -7,6 +7,7 @@ class_name RunnerHUD
 @onready var pause_button: Button = $Panel/Pause
 
 func _ready() -> void:
+    process_mode = Node.PROCESS_MODE_ALWAYS
     GameManager.health_changed.connect(_update_health)
     GameManager.score_changed.connect(_update_score)
     GameManager.coins_changed.connect(_update_coins)
@@ -25,4 +26,5 @@ func _update_coins(value: int) -> void:
     coins_label.text = "Монеты: %d" % value
 
 func _toggle_pause() -> void:
-    get_tree().paused = not get_tree().paused
+    GameManager.is_paused = not GameManager.is_paused
+    get_tree().paused = GameManager.is_paused
