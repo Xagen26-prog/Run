@@ -17,10 +17,44 @@ const DEATH_BURST_SCENE: PackedScene = preload("res://scenes/DeathBurst.tscn")
 var spawn_x: float
 var direction: float = -1.0
 var alive: bool = true
+var visual_clock: float = 0.0
 
 func _ready() -> void:
     spawn_x = global_position.x
     add_to_group("enemies")
+    _add_visual_polish()
+
+func _process(delta: float) -> void:
+    visual_clock += delta
+    if is_instance_valid(visual):
+        visual.rotation = sin(visual_clock * 5.0 + spawn_x * 0.01) * 0.035
+        if is_on_floor():
+            visual.scale.y = 1.0 + absf(sin(visual_clock * 7.0)) * 0.035
+
+func _add_visual_polish() -> void:
+    if visual == null:
+        return
+    var shadow: Polygon2D = Polygon2D.new()
+    shadow.name = "GroundShadow"
+    shadow.polygon = PackedVector2Array([Vector2(-24, 20), Vector2(-16, 15), Vector2(16, 15), Vector2(24, 20), Vector2(16, 24), Vector2(-16, 24)])
+    shadow.color = Color(0.025, 0.035, 0.045, 0.34)
+    shadow.z_index = -2
+    add_child(shadow)
+    var eye_glow: Polygon2D = Polygon2D.new()
+    eye_glow.name = "EyeGlow"
+    eye_glow.polygon = PackedVector2Array([Vector2(-13, -7), Vector2(-9, -12), Vector2(-3, -11), Vector2(0, -6), Vector2(3, -11), Vector2(9, -12), Vector2(13, -7), Vector2(9, -2), Vector2(3, -2), Vector2(0, -5), Vector2(-3, -2), Vector2(-9, -2)])
+    eye_glow.color = Color(0.25, 0.9, 1.0, 0.28)
+    visual.add_child(eye_glow)
+    var eyes: Polygon2D = Polygon2D.new()
+    eyes.name = "Eyes"
+    eyes.polygon = PackedVector2Array([Vector2(-12, -8), Vector2(-8, -11), Vector2(-4, -8), Vector2(-5, -3), Vector2(-10, -3), Vector2(4, -8), Vector2(8, -11), Vector2(12, -8), Vector2(10, -3), Vector2(5, -3)])
+    eyes.color = Color(0.97, 0.99, 1.0, 1.0)
+    visual.add_child(eyes)
+    var pupils: Polygon2D = Polygon2D.new()
+    pupils.name = "Pupils"
+    pupils.polygon = PackedVector2Array([Vector2(-9, -8), Vector2(-6, -8), Vector2(-6, -4), Vector2(-9, -4), Vector2(6, -8), Vector2(9, -8), Vector2(9, -4), Vector2(6, -4)])
+    pupils.color = Color(0.035, 0.08, 0.13, 1.0)
+    visual.add_child(pupils)
 
 func _physics_process(delta: float) -> void:
     if not is_on_floor():
