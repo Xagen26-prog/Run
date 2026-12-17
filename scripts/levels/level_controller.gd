@@ -318,6 +318,13 @@ func _build_level_geometry() -> void:
     for trap_x: float in [2250.0, 5050.0, 8650.0, 11900.0, 15150.0, 18150.0]:
         _create_spike_trap(trap_x + shift * 0.18)
 
+    # Контрольная точка расположена на ровном участке после первой половины маршрута.
+    var checkpoint_scene: PackedScene = preload("res://scenes/Checkpoint.tscn")
+    var checkpoint: RunCheckpoint = checkpoint_scene.instantiate() as RunCheckpoint
+    checkpoint.name = "MidwayCheckpoint"
+    add_child(checkpoint)
+    checkpoint.global_position = Vector2(11350.0, FLOOR_Y - 55.0)
+
     var secret_scene: PackedScene = preload("res://scenes/SecretCoinZone.tscn")
     for secret_x: float in [2500.0, 7350.0, 10950.0, 15050.0, 17850.0]:
         var secret: Area2D = secret_scene.instantiate() as Area2D
