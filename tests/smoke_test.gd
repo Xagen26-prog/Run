@@ -160,7 +160,7 @@ func _run_smoke_tests() -> void:
                     push_error("Враг размещён внутри арены босса: " + scene_path)
                     failed += 1
                 if not bool(instance.call("_is_enemy_spawn_lane_clear", enemy.global_position.x, enemy.global_position.y, occupied)):
-                    push_error("Враг пересекается с опасной геометрией или другой волной: " + scene_path)
+                    push_error("Враг пересекается с опасной геометрией или другой волной: " + scene_path + " x=" + str(enemy.global_position.x) + " y=" + str(enemy.global_position.y) + " occupied=" + str(occupied))
                     failed += 1
                 occupied.append(enemy.global_position)
 
