@@ -172,17 +172,17 @@ func _activate_air_ability(horizontal_delta: float) -> void:
 func _use_grapple() -> void:
     if not can_grapple:
         return
-        var anchors: Array[Node] = get_tree().get_nodes_in_group("grapple_points")
-        var nearest_anchor: Node2D = null
-        var nearest_distance: float = 900.0
-        for anchor_node: Node in anchors:
-            var anchor: Node2D = anchor_node as Node2D
-            var distance: float = global_position.distance_to(anchor.global_position)
-            if distance < nearest_distance:
-                nearest_distance = distance
-                nearest_anchor = anchor
-        if nearest_anchor != null:
-            velocity = (nearest_anchor.global_position - global_position).normalized() * GRAPPLE_SPEED
+    var anchors: Array[Node] = get_tree().get_nodes_in_group("grapple_points")
+    var nearest_anchor: Node2D = null
+    var nearest_distance: float = 900.0
+    for anchor_node: Node in anchors:
+        var anchor: Node2D = anchor_node as Node2D
+        var distance: float = global_position.distance_to(anchor.global_position)
+        if distance < nearest_distance:
+            nearest_distance = distance
+            nearest_anchor = anchor
+    if nearest_anchor != null:
+        velocity = (nearest_anchor.global_position - global_position).normalized() * GRAPPLE_SPEED
 
 func _end_slow_motion() -> void:
     slow_motion_active = false
