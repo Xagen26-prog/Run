@@ -49,6 +49,16 @@ func _continue_after_upgrade() -> void:
         get_tree().change_scene_to_file("res://scenes/Victory.tscn")
 
 func _on_player_died() -> void:
+    if GameManager.checkpoint_level == GameManager.current_level and GameManager.checkpoint_position != Vector2.ZERO:
+        player.global_position = GameManager.checkpoint_position
+        player.velocity = Vector2.ZERO
+        player.health = player.max_health
+        player.invulnerable = true
+        GameManager.health = player.health
+        GameManager.health_changed.emit(player.health)
+        var respawn_timer: SceneTreeTimer = get_tree().create_timer(RunnerPlayer.INVULNERABLE_TIME if false else 1.5)
+        respawn_timer.timeout.connect(player._clear_invulnerability)
+        return
     GameManager.is_paused = false
     get_tree().paused = false
     get_tree().call_deferred("change_scene_to_file", "res://scenes/GameOver.tscn")
