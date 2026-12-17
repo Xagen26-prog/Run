@@ -14,6 +14,7 @@ class_name RunnerHUD
 
 func _ready() -> void:
     process_mode = Node.PROCESS_MODE_ALWAYS
+    _apply_hud_visual_style()
     pause_panel.process_mode = Node.PROCESS_MODE_ALWAYS
     pause_panel.hide()
     resume_button.pressed.connect(_resume)
@@ -42,6 +43,70 @@ func _ready() -> void:
         boss_label.text = boss.boss_name
         boss_bar.max_value = boss.max_health
         _update_boss_health(boss.health, boss.max_health)
+
+func _apply_hud_visual_style() -> void:
+    var top_backing: ColorRect = ColorRect.new()
+    top_backing.name = "HudGlassBacking"
+    top_backing.color = Color(0.025, 0.055, 0.09, 0.82)
+    top_backing.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    top_backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    $Panel.add_child(top_backing)
+    $Panel.move_child(top_backing, 0)
+
+    var top_edge: ColorRect = ColorRect.new()
+    top_edge.name = "HudTopEdge"
+    top_edge.color = Color(0.24, 0.82, 1.0, 0.9)
+    top_edge.position = Vector2(0.0, 73.0)
+    top_edge.size = Vector2(1280.0, 3.0)
+    top_edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    $Panel.add_child(top_edge)
+
+    for label: Label in [health_label, score_label, coins_label, boss_label, oxygen_label]:
+        label.add_theme_color_override("font_color", Color(0.91, 0.97, 1.0, 1.0))
+        label.add_theme_color_override("font_shadow_color", Color(0.0, 0.025, 0.06, 0.95))
+        label.add_theme_constant_override("shadow_offset_x", 2)
+        label.add_theme_constant_override("shadow_offset_y", 2)
+        label.add_theme_color_override("font_outline_color", Color(0.015, 0.045, 0.075, 0.95))
+        label.add_theme_constant_override("outline_size", 3)
+
+    _style_button(pause_button, Color(0.08, 0.22, 0.32, 0.96), Color(0.22, 0.78, 0.96, 1.0))
+    _style_button(resume_button, Color(0.08, 0.35, 0.38, 1.0), Color(0.32, 0.94, 0.82, 1.0))
+    _style_button(menu_button, Color(0.28, 0.13, 0.2, 1.0), Color(0.96, 0.42, 0.38, 1.0))
+
+    var bar_background: StyleBoxFlat = StyleBoxFlat.new()
+    bar_background.bg_color = Color(0.035, 0.07, 0.12, 0.96)
+    bar_background.border_color = Color(0.35, 0.75, 0.9, 0.9)
+    bar_background.set_border_width_all(2)
+    bar_background.set_corner_radius_all(7)
+    boss_bar.add_theme_stylebox_override("background", bar_background)
+    var bar_fill: StyleBoxFlat = StyleBoxFlat.new()
+    bar_fill.bg_color = Color(0.96, 0.22, 0.19, 1.0)
+    bar_fill.set_corner_radius_all(5)
+    boss_bar.add_theme_stylebox_override("fill", bar_fill)
+
+    var pause_box: StyleBoxFlat = StyleBoxFlat.new()
+    pause_box.bg_color = Color(0.025, 0.055, 0.09, 0.98)
+    pause_box.border_color = Color(0.22, 0.78, 0.96, 1.0)
+    pause_box.set_border_width_all(3)
+    pause_box.set_corner_radius_all(18)
+    $PausePanel/Panel.add_theme_stylebox_override("panel", pause_box)
+
+func _style_button(button: Button, base_color: Color, edge_color: Color) -> void:
+    var normal: StyleBoxFlat = StyleBoxFlat.new()
+    normal.bg_color = base_color
+    normal.border_color = edge_color
+    normal.set_border_width_all(2)
+    normal.set_corner_radius_all(10)
+    normal.content_margin_left = 14.0
+    normal.content_margin_right = 14.0
+    button.add_theme_stylebox_override("normal", normal)
+
+    var hover: StyleBoxFlat = normal.duplicate() as StyleBoxFlat
+    hover.bg_color = base_color.lightened(0.22)
+    hover.border_color = edge_color.lightened(0.18)
+    button.add_theme_stylebox_override("hover", hover)
+    button.add_theme_color_override("font_color", Color(0.95, 0.99, 1.0, 1.0))
+    button.add_theme_color_override("font_hover_color", Color.WHITE)
 
 func _update_health(value: int) -> void:
     health_label.text = "♥ %d" % value
