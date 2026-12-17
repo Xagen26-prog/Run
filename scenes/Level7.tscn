@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/ReefJelly.tscn" id="2"]
@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scripts/levels/biome_level_controller.gd" id="10"]
 [ext_resource type="PackedScene" path="res://scenes/Checkpoint.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://scenes/Coin.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/GrapplePoint.tscn" id="13"]
 
 [sub_resource type="RectangleShape2D" id="ground_shape"]
 size = Vector2(4200, 100)
@@ -89,4 +90,14 @@ position = Vector2(1260, 510)
 
 [node name="Coin6" parent="." instance=ExtResource("12")]
 position = Vector2(1470, 450)
+
+
+[node name="GrapplePoint1" parent="." instance=ExtResource("13")]
+position = Vector2(1050, 280)
+
+[node name="GrapplePoint2" parent="." instance=ExtResource("13")]
+position = Vector2(1900, 210)
+
+[node name="GrapplePoint3" parent="." instance=ExtResource("13")]
+position = Vector2(2750, 280)
 
