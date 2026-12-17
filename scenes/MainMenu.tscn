@@ -27,6 +27,10 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 40
 text = "RUN"
 
+[node name="BestScore" type="Label" parent="Panel/Content"]
+layout_mode = 2
+text = "Рекорд: 0"
+
 [node name="Start" type="Button" parent="Panel/Content"]
 layout_mode = 2
 text = "Начать забег"
