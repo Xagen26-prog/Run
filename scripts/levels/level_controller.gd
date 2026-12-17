@@ -43,10 +43,6 @@ func _continue_after_upgrade() -> void:
         LevelLoader.load_level(GameManager.current_level)
     else:
         get_tree().change_scene_to_file("res://scenes/Victory.tscn")
-    if GameManager.current_level <= 10:
-        get_tree().change_scene_to_file("res://scenes/Level%d.tscn" % GameManager.current_level)
-    else:
-        get_tree().change_scene_to_file("res://scenes/Victory.tscn")
 
 func _on_player_died() -> void:
     if GameManager.checkpoint_level == GameManager.current_level and GameManager.checkpoint_position != Vector2.ZERO:
