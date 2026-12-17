@@ -19,11 +19,75 @@ var vulnerable: bool = false
 var attack_timer: float = 0.0
 var alive: bool = true
 var hit_cooldown: float = 0.0
+var visual_clock: float = 0.0
+var boss_aura: Polygon2D
 
 func _ready() -> void:
     health = max_health
     add_to_group("bosses")
     health_changed.emit(health, max_health)
+    _build_boss_visuals()
+
+func _process(delta: float) -> void:
+    if not alive or not is_instance_valid(visual):
+        return
+    visual_clock += delta
+    visual.scale.y = 1.0 + sin(visual_clock * 2.8) * 0.025
+    visual.rotation = sin(visual_clock * 1.7) * 0.018
+    if is_instance_valid(boss_aura):
+        boss_aura.rotation = visual_clock * 0.18
+        boss_aura.scale = Vector2.ONE * (1.0 + sin(visual_clock * 2.0) * 0.035)
+
+func _build_boss_visuals() -> void:
+    boss_aura = Polygon2D.new()
+    boss_aura.name = "BossAura"
+    boss_aura.z_index = -1
+    var aura_points: PackedVector2Array = PackedVector2Array()
+    for i: int in range(40):
+        var angle: float = TAU * float(i) / 40.0
+        aura_points.append(Vector2(cos(angle) * 96.0, sin(angle) * 72.0))
+    boss_aura.polygon = aura_points
+    var aura_color: Color = Color(0.35, 0.82, 1.0, 0.18)
+    if visual is Polygon2D:
+        aura_color = (visual as Polygon2D).color.lightened(0.35)
+        aura_color.a = 0.22
+    boss_aura.color = aura_color
+    add_child(boss_aura)
+
+    var face: Node2D = Node2D.new()
+    face.name = "BossFaceDetails"
+    visual.add_child(face)
+
+    var crown: Polygon2D = Polygon2D.new()
+    crown.polygon = PackedVector2Array([Vector2(-48, -54), Vector2(-40, -91), Vector2(-18, -67), Vector2(0, -101), Vector2(18, -67), Vector2(40, -91), Vector2(48, -54)])
+    crown.color = (visual as CanvasItem).self_modulate if visual is CanvasItem else Color(0.9, 0.75, 0.35, 1.0)
+    crown.color = crown.color.lightened(0.24)
+    face.add_child(crown)
+
+    var eye_glow: Polygon2D = Polygon2D.new()
+    eye_glow.polygon = PackedVector2Array([Vector2(-53, -23), Vector2(-39, -38), Vector2(-17, -34), Vector2(-10, -18), Vector2(10, -18), Vector2(17, -34), Vector2(39, -38), Vector2(53, -23), Vector2(40, -8), Vector2(15, -8), Vector2(-15, -8), Vector2(-40, -8)])
+    eye_glow.color = Color(0.35, 0.92, 1.0, 0.28)
+    face.add_child(eye_glow)
+
+    var eyes: Polygon2D = Polygon2D.new()
+    eyes.polygon = PackedVector2Array([Vector2(-48, -24), Vector2(-39, -32), Vector2(-25, -29), Vector2(-22, -15), Vector2(-42, -13), Vector2(22, -15), Vector2(25, -29), Vector2(39, -32), Vector2(48, -24), Vector2(42, -13), Vector2(22, -13)])
+    eyes.color = Color(0.95, 0.99, 1.0, 1.0)
+    face.add_child(eyes)
+
+    var pupils: Polygon2D = Polygon2D.new()
+    pupils.polygon = PackedVector2Array([Vector2(-39, -27), Vector2(-31, -27), Vector2(-31, -17), Vector2(-39, -17), Vector2(31, -27), Vector2(39, -27), Vector2(39, -17), Vector2(31, -17)])
+    pupils.color = Color(0.025, 0.055, 0.09, 1.0)
+    face.add_child(pupils)
+
+    var mouth: Polygon2D = Polygon2D.new()
+    mouth.polygon = PackedVector2Array([Vector2(-19, 17), Vector2(0, 24), Vector2(19, 17), Vector2(12, 31), Vector2(-12, 31)])
+    mouth.color = Color(0.12, 0.035, 0.055, 0.92)
+    face.add_child(mouth)
+
+    var chest_core: Polygon2D = Polygon2D.new()
+    chest_core.polygon = PackedVector2Array([Vector2(0, -2), Vector2(17, 15), Vector2(0, 36), Vector2(-17, 15)])
+    chest_core.color = Color(0.65, 0.94, 1.0, 0.82)
+    face.add_child(chest_core)
 
 func _physics_process(delta: float) -> void:
     hit_cooldown = maxf(hit_cooldown - delta, 0.0)
