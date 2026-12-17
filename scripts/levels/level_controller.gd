@@ -1,8 +1,8 @@
 extends Node2D
 class_name LevelController
 
-const BOSS_TRIGGER_X: float = 2850.0
-const FINISH_X: float = 3650.0
+const BOSS_TRIGGER_X: float = 19000.0
+const FINISH_X: float = 21800.0
 
 @onready var player: RunnerPlayer = $Player
 @onready var boss: BaseBoss = $Boss
