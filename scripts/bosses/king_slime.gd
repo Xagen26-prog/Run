@@ -4,6 +4,8 @@ class_name KingSlime
 enum State { WAIT, TELEGRAPH, LEAP, LAND, RECOVER, SUMMON }
 const LEAP_VELOCITY: float = -680.0
 const SHOCKWAVE_SPEED: float = 240.0
+const HAZARD_SCENE: PackedScene = preload("res://scenes/BossHazard.tscn")
+const MINION_SCENE: PackedScene = preload("res://scenes/EnemySlime.tscn")
 var state: State = State.WAIT
 var state_time: float = 0.0
 var attack_index: int = 0
@@ -16,6 +18,8 @@ func _ready() -> void:
     max_health = 15
     attack_interval = 1.8
     super._ready()
+    shockwave_requested.connect(_spawn_shockwave)
+    minions_requested.connect(_spawn_minions)
 
 func _boss_ai(delta: float) -> void:
     state_time += delta
@@ -57,3 +61,15 @@ func _boss_ai(delta: float) -> void:
                 open_weakness(1.0)
                 state = State.WAIT
                 state_time = 0.0
+
+func _spawn_shockwave(position_x: float) -> void:
+    var hazard: BossArenaHazard = HAZARD_SCENE.instantiate() as BossArenaHazard
+    hazard.global_position = Vector2(position_x - 80.0, global_position.y + 35.0)
+    hazard.speed = SHOCKWAVE_SPEED
+    get_tree().current_scene.add_child(hazard)
+
+func _spawn_minions(position_x: float) -> void:
+    for offset: float in [-90.0, 90.0]:
+        var minion: Node2D = MINION_SCENE.instantiate() as Node2D
+        get_tree().current_scene.add_child(minion)
+        minion.global_position = Vector2(position_x + offset, global_position.y + 35.0)
