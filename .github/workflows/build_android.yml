@@ -74,6 +74,8 @@ jobs:
           test -s "$HOME/.android/debug.keystore"
           test -s "$HOME/.local/share/godot/export_templates/4.3.stable/android_debug.apk"
           test -s "$HOME/.local/share/godot/export_templates/4.3.stable/android_release.apk"
+      - name: Smoke test all game scenes
+        run: godot --headless --path . --script res://tests/smoke_test.gd
       - name: Export debug APK
         if: github.event_name == 'pull_request' || !startsWith(github.ref, 'refs/tags/')
         env:
