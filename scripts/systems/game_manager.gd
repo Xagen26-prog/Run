@@ -89,28 +89,20 @@ func save_game() -> void:
         "checkpoint_level": checkpoint_level,
         "checkpoint_position": [checkpoint_position.x, checkpoint_position.y]
     }
-    var file: FileAccess = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-    if file != null:
-        file.store_string(JSON.stringify(data))
-        file.close()
+    SaveManager.write_data(data)
 
 func load_game() -> void:
-    if not FileAccess.file_exists(SAVE_PATH):
+    var data: Dictionary = SaveManager.read_data()
+    if data.is_empty():
         return
-    var file: FileAccess = FileAccess.open(SAVE_PATH, FileAccess.READ)
-    if file == null:
-        return
-    var parsed: Variant = JSON.parse_string(file.get_as_text())
-    file.close()
-    if parsed is Dictionary:
-        var data: Dictionary = parsed
-        coins = int(data.get("coins", 0))
-        checkpoint_level = int(data.get("checkpoint_level", 0))
-        var saved_position: Variant = data.get("checkpoint_position", [0.0, 0.0])
-        if saved_position is Array and saved_position.size() >= 2:
-            checkpoint_position = Vector2(float(saved_position[0]), float(saved_position[1]))
-        score = int(data.get("score", 0))
-        current_level = clampi(int(data.get("current_level", 1)), 1, 11)
-        var upgrades: Variant = data.get("unlocked_upgrades", [])
-        if upgrades is Array:
-            unlocked_upgrades.assign(upgrades)
+    health = clampi(int(data.get("health", MAX_HEALTH)), 0, MAX_HEALTH + 1)
+    coins = maxi(int(data.get("coins", 0)), 0)
+    score = maxi(int(data.get("score", 0)), 0)
+    current_level = clampi(int(data.get("current_level", 1)), 1, 11)
+    checkpoint_level = clampi(int(data.get("checkpoint_level", 0)), 0, 10)
+    var saved_position: Variant = data.get("checkpoint_position", [0.0, 0.0])
+    if saved_position is Array and saved_position.size() >= 2:
+        checkpoint_position = Vector2(float(saved_position[0]), float(saved_position[1]))
+    var upgrades: Variant = data.get("unlocked_upgrades", [])
+    if upgrades is Array:
+        unlocked_upgrades.assign(upgrades)
