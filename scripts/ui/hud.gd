@@ -133,8 +133,10 @@ func _layout_hud() -> void:
     if edge != null:
         edge.position = Vector2(0.0, hud_height - 3.0)
         edge.size = Vector2(viewport_size.x, 3.0)
+    boss_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+    boss_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
     boss_label.position = Vector2((viewport_size.x - 300.0) * 0.5, hud_height + 8.0)
-    boss_bar.position = Vector2((viewport_size.x - 380.0) * 0.5, hud_height + 42.0)
+    boss_bar.position = Vector2((viewport_size.x - minf(380.0, viewport_size.x * 0.62)) * 0.5, hud_height + 42.0)
     boss_bar.size = Vector2(minf(380.0, viewport_size.x * 0.62), 22.0)
     oxygen_label.position = Vector2(viewport_size.x * 0.42, hud_height - 30.0)
 
