@@ -13,6 +13,9 @@ const DEATH_BURST_SCENE: PackedScene = preload("res://scenes/DeathBurst.tscn")
 @export var patrol_distance: float = 100.0
 @export var hit_stun_duration: float = 0.18
 @export var hit_recoil_speed: float = 150.0
+@export var edge_probe_distance: float = 34.0
+@export var edge_probe_depth: float = 66.0
+@export var wall_probe_distance: float = 24.0
 
 @onready var visual: Node2D = $Visual
 
@@ -173,9 +176,24 @@ func _physics_process(delta: float) -> void:
         hit_stun_timer = maxf(hit_stun_timer - delta, 0.0)
         velocity.x = move_toward(velocity.x, 0.0, hit_recoil_speed * 7.0 * delta)
     else:
+        _update_patrol_direction()
         _move_ai(delta)
     move_and_slide()
+
+func _uses_ground_patrol() -> bool:
+    return true
+
+func _update_patrol_direction() -> void:
     if absf(global_position.x - spawn_x) >= patrol_distance:
+        direction = -signf(global_position.x - spawn_x)
+        return
+    if not is_on_floor() or not _uses_ground_patrol():
+        return
+    if test_move(global_transform, Vector2(direction * wall_probe_distance, 0.0)):
+        direction *= -1.0
+        return
+    var probe_transform: Transform2D = global_transform.translated(Vector2(direction * edge_probe_distance, 0.0))
+    if not test_move(probe_transform, Vector2(0.0, edge_probe_depth)):
         direction *= -1.0
 
 func _move_ai(_delta: float) -> void:
